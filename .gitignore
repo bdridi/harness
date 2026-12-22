@@ -1,0 +1,6 @@
+.work/
+.vscode/
+.DS_Store
+# generated
+essais/resultats/
+galerie.txt
