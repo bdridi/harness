@@ -1,0 +1,50 @@
+#!/bin/bash
+# Asks the questions to /digest, in parallel, then prints every answer one after the other.
+#   eval/run.sh en                  every question, in English
+#   eval/run.sh fr                  every question, in French
+#   eval/run.sh fr compare alone    one or more tasks
+#   eval/run.sh en 7 24             one or more questions, by number (same numbers in both languages)
+# Settings: MODEL=opus PARALLEL=8 eval/run.sh en
+cd "$(dirname "$0")/.." || exit 1
+export MODEL=${MODEL:-sonnet}
+
+if [ "$1" = --one ]; then            # internal: one question, its answer in $EVAL_TMP/<number>
+  IFS='|' read -r n task _ question < <(sed -n "$2p" "$EVAL_TMP/list" | sed 's/ *| */|/g')
+  ask() { claude -p "$@" --model "$MODEL" --allowedTools "Read,Grep,Glob" </dev/null 2>>"$EVAL_TMP/$n.err"; }
+  if [ "$task" = alone ]; then
+    id=$(uuidgen | tr 'A-Z' 'a-z')
+    ask "$question" --session-id "$id" >"$EVAL_TMP/$n.long" && ask "/digest" --resume "$id" >"$EVAL_TMP/$n"
+  else
+    ask "/digest $question" >"$EVAL_TMP/$n"
+  fi || { echo "FAILED"; cat "$EVAL_TMP/$n.err"; } >>"$EVAL_TMP/$n"
+  echo "  done: $n ($task)" >&2
+  exit 0
+fi
+
+lang=$1
+case $lang in
+  en|fr) shift ;;
+  *) echo "Choose the language of the questions: eval/run.sh en | fr [tasks or numbers]" >&2; exit 1 ;;
+esac
+
+export EVAL_TMP; EVAL_TMP=$(mktemp -d)
+trap 'rm -rf "$EVAL_TMP"' EXIT
+grep -v '^#' "eval/questions.$lang.txt" | grep . | awk '{print NR " | " $0}' |
+  awk -F' [|] ' -v wanted="$*" 'BEGIN{n=split(wanted,w," ")} {ok=(n==0); for(i in w) if($1==w[i]||$2==w[i]) ok=1; if(ok) print}' \
+  >"$EVAL_TMP/list"
+total=$(wc -l <"$EVAL_TMP/list" | tr -d ' ')
+[ "$total" = 0 ] && { echo "No question matches: $*" >&2; exit 1; }
+echo "$total question(s), $lang, model ${MODEL}..." >&2
+seq "$total" | xargs -P "${PARALLEL:-6}" -n 1 "eval/run.sh" --one
+
+mkdir -p eval/results
+out="eval/results/$(date +%Y-%m-%d_%H%M%S)_$lang.md"
+rule=$(printf '━%.0s' $(seq 72))
+while IFS= read -r line; do
+  IFS='|' read -r n task form question < <(echo "$line" | sed 's/ *| */|/g')
+  printf '\n%s\n %s · %s · expected: %s\n %s\n%s\n\n' "$rule" "$n" "$task" "$form" "$question" "$rule"
+  [ -f "$EVAL_TMP/$n.long" ] && printf '[first answer: %s words, /digest answer: %s words]\n\n' \
+    "$(wc -w <"$EVAL_TMP/$n.long" | tr -d ' ')" "$(wc -w <"$EVAL_TMP/$n" | tr -d ' ')"
+  cat "$EVAL_TMP/$n"
+done <"$EVAL_TMP/list" | tee "$out"
+printf '\nSaved in %s\n' "$out" >&2

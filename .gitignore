@@ -2,5 +2,5 @@
 .vscode/
 .DS_Store
 # generated
-essais/resultats/
+eval/results/
 galerie.txt

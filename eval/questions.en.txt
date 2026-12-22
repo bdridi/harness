@@ -1,0 +1,38 @@
+# task | expected form | question     (one line per trial; "alone" = a long answer, then /digest with nothing)
+know | sentence | Does git stash also keep untracked files by default?
+know | key figure | My API answers in 340 ms at p95 this week, against 210 ms last week. How much is that, and which way is it going?
+find | reference table | What are the default ports of Postgres, MySQL, Redis, MongoDB and RabbitMQ?
+find | sheet | Give me the ID card of Redis: role, storage, licence, port, typical use.
+find | list | Which files should never be committed to a git repository?
+find | glossary | What do idempotent, eventual consistency and backpressure mean?
+compare | options × criteria | What is the difference between REST, GraphQL and gRPC for an internal API?
+compare | before / after | Before, an unpaid order was shipped and the paid status was a boolean; now it is refused with a 409 and the payment has a date. What changes?
+compare | aligned bars | My CI takes 280 s of tests, 80 s of build, 40 s of lint and 25 s of deployment. Where does the time go?
+compare | line | Incidents per week: 9, 7, 8, 5, 4, 2. Alerts were set up in week 4. How is it evolving?
+compare | two-axis matrix | Sort by impact and effort: image cache (high, low), cart redesign (high, high), renaming the logs (low, low), changing framework (low, high).
+compare | annotated diff | What changed between `if (order) ship(order)` and `if (order.payment) ship(order)`?
+follow | numbered steps | How do I cleanly undo my last commit, already pushed to a shared branch?
+follow | swimlanes | Who does what, in what order, between the developer, the CI and the reviewer, from a branch to the merge?
+follow | sequence | Which messages do the browser, my application and Google exchange during an OAuth sign-in?
+follow | timeline | 14:02 v2.3 deployed, 14:05 first 500 errors, 14:11 alert received, 14:18 back to v2.2, 14:20 all green. What happened?
+follow | path | Database schema and read API done, write API in progress, payment screen blocked by the provider's key, release after that screen. What blocks what?
+understand | map | Who talks to whom in an app with a website, an API, a Postgres database, a message queue and a worker that sends the emails?
+understand | hierarchy | What contains what in Kubernetes, between cluster, node, namespace, deployment, pod and container?
+understand | states | Which states does a pull request go through, from opening to the end?
+understand | loops | What feedback do I get on my code, and at what pace, between the tests, the PR review and the sprint demo?
+understand | causal chain | Why can shortening a timeout bring a whole system down?
+decide | recommendation | I am starting a small web project alone: monolith or microservices?
+decide | decision tree | Rebase or merge to bring main into my branch? What does it depend on?
+decide | decision table | Discount: 15% if the customer is loyal and the cart is over €100, 5% if only one of the two, nothing otherwise. Which rule applies in which case?
+verify | evidence beside the claim | Does the skill in this folder (.claude/skills/digest) really contain 34 forms, and does it open the research when it is used?
+verify | checklist | Ready to ship? Migration written and reviewed, tests green, documentation not done, duration of the migration in production never measured.
+verify | annotated screenshot | On the payment screen, the Pay button at the top right leaves the screen below 380 px, and the VAT is missing under the total. Where are the defects?
+locate | status line | The API is finished, I am moving on to the payment screen, and I am missing the provider's key that you must give me. Where are we?
+locate | progress board | API finished, payment screen blocked by the key, emails not started, load tests in progress, documentation to review. Where is each item?
+see | mockup | What will a cart screen look like, with two items, a total and two buttons?
+alone | the agent's choice | Explain to me in detail how the JVM garbage collector works and how to choose between G1 and ZGC.
+compare | heat grid | Errors per hour (9:00, 11:00, 14:00, 17:00): Monday 2, 1, 8, 3; Tuesday 1, 2, 21, 9; Wednesday 0, 3, 18, 4; Thursday 1, 1, 17, 2. Where does it concentrate?
+understand | worked example | Show me on a real case how a monthly loan payment is calculated.
+decide | for and against | I want to rewrite my Python API in Rust to make it faster. What speaks against it?
+locate | progress board by project | Give me the morning report: runwright #254 (retry after timeout) merged, lephare #88 (PDF export) blocked waiting for my opinion on the format, runwright #262 (port already in use) in review, tether #12 in progress, lephare #91 (SSO sign-in) merged, runwright #255 (status lost on restart) failing on the CI.
+understand | map or sentence | Why is capability CAP-7 (payment in instalments) blocked? FEAT-031 (payment schedule) waits for FEAT-029 (customer account), and FEAT-029 waits for ADR-014 (choice of identity provider), still not decided.

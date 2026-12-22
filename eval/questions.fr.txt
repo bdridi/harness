@@ -1,0 +1,38 @@
+# task | expected form | question     (same numbers, tasks and forms as questions.en.txt; only the question is in French)
+know | sentence | Est-ce que git stash garde aussi les fichiers non suivis par défaut ?
+know | key figure | Mon API répond en 340 ms au p95 cette semaine, contre 210 ms la semaine dernière. Combien, et dans quel sens ça va ?
+find | reference table | Quels sont les ports par défaut de Postgres, MySQL, Redis, MongoDB et RabbitMQ ?
+find | sheet | Fais-moi la carte d'identité de Redis : rôle, stockage, licence, port, usage typique.
+find | list | Quels fichiers ne faut-il jamais committer dans un dépôt git ?
+find | glossary | Que veulent dire idempotent, eventual consistency et backpressure ?
+compare | options × criteria | Quelle différence entre REST, GraphQL et gRPC pour une API interne ?
+compare | before / after | Avant, une commande impayée partait et le statut payé était un booléen ; maintenant elle est refusée en 409 et le paiement est daté. Qu'est-ce qui change ?
+compare | aligned bars | Ma CI prend 280 s de tests, 80 s de build, 40 s de lint et 25 s de déploiement. Où passe le temps ?
+compare | line | Incidents par semaine : 9, 7, 8, 5, 4, 2. Les alertes ont été mises en place en semaine 4. Comment ça évolue ?
+compare | two-axis matrix | Classe par impact et effort : cache des images (fort, faible), refonte du panier (fort, élevé), renommer les logs (faible, faible), changer de framework (faible, élevé).
+compare | annotated diff | Qu'est-ce qui a changé entre `if (order) ship(order)` et `if (order.payment) ship(order)` ?
+follow | numbered steps | Comment annuler proprement mon dernier commit déjà poussé sur une branche partagée ?
+follow | swimlanes | Qui fait quoi, dans quel ordre, entre le développeur, la CI et le relecteur, d'une branche jusqu'au merge ?
+follow | sequence | Quels messages s'échangent le navigateur, mon application et Google pendant une connexion OAuth ?
+follow | timeline | 14:02 déploiement v2.3, 14:05 premières erreurs 500, 14:11 alerte reçue, 14:18 retour en v2.2, 14:20 tout est vert. Que s'est-il passé ?
+follow | path | Schéma de base et API de lecture faits, API d'écriture en cours, écran de paiement bloqué par la clé du prestataire, mise en production après cet écran. Qu'est-ce qui bloque quoi ?
+understand | map | Qui parle à qui dans une appli avec un site web, une API, une base Postgres, une file de messages et un worker qui envoie les e-mails ?
+understand | hierarchy | Qu'est-ce qui contient quoi dans Kubernetes entre cluster, node, namespace, deployment, pod et conteneur ?
+understand | states | Par quels états passe une pull request, de l'ouverture à la fin ?
+understand | loops | Quels retours j'ai sur mon code, et à quel rythme, entre les tests, la relecture de PR et la démo de sprint ?
+understand | causal chain | Pourquoi réduire un timeout peut faire tomber tout un système ?
+decide | recommendation | Je démarre seul un petit projet web : monolithe ou microservices ?
+decide | decision tree | Rebase ou merge pour récupérer main dans ma branche ? Ça dépend de quoi ?
+decide | decision table | Remise : 15 % si client fidèle et panier au-dessus de 100 €, 5 % si un seul des deux, rien sinon. Quelle règle s'applique dans quel cas ?
+verify | evidence beside the claim | Est-ce que le skill de ce dossier (.claude/skills/digest) contient bien 34 formes, et est-ce qu'il ouvre la recherche à l'usage ?
+verify | checklist | Prêt à livrer ? Migration écrite et relue, tests verts, documentation pas faite, durée de la migration en production jamais mesurée.
+verify | annotated screenshot | Sur l'écran de paiement, le bouton Payer en haut à droite sort de l'écran sous 380 px, et la TVA manque sous le total. Où sont les défauts ?
+locate | status line | L'API est finie, je passe à l'écran de paiement, et il me manque la clé du prestataire que tu dois me donner. On en est où ?
+locate | progress board | API finie, écran de paiement bloqué par la clé, e-mails pas commencés, tests de charge en cours, documentation à relire. Où en est chaque élément ?
+see | mockup | À quoi ressemblera un écran de panier avec deux articles, un total et deux boutons ?
+alone | the agent's choice | Explique-moi en détail comment fonctionne le ramasse-miettes de la JVM et comment choisir entre G1 et ZGC.
+compare | heat grid | Erreurs par heure (9h, 11h, 14h, 17h) : lundi 2, 1, 8, 3 ; mardi 1, 2, 21, 9 ; mercredi 0, 3, 18, 4 ; jeudi 1, 1, 17, 2. Où est-ce que ça se concentre ?
+understand | worked example | Montre-moi sur un vrai cas comment se calcule une mensualité de prêt.
+decide | for and against | Je veux réécrire mon API Python en Rust pour qu'elle soit plus rapide. Qu'est-ce qui plaide contre ?
+locate | progress board by project | Fais-moi le rapport du matin : runwright #254 (relance après timeout) fusionnée, lephare #88 (export PDF) bloquée en attente de mon avis sur le format, runwright #262 (port déjà pris) en relecture, tether #12 en cours, lephare #91 (connexion SSO) fusionnée, runwright #255 (statut perdu au redémarrage) en échec sur la CI.
+understand | map or sentence | Pourquoi la capacité CAP-7 (paiement en plusieurs fois) est bloquée ? FEAT-031 (échéancier) attend FEAT-029 (compte client), et FEAT-029 attend ADR-014 (choix du prestataire d'identité), toujours pas tranché.
