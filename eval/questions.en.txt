@@ -1,4 +1,4 @@
-# task | expected form | question     (one line per trial; "alone" = a long answer, then /digest with nothing)
+# task | expected form | question     (one line per trial; "alone" = a long answer, then /digest with nothing; "unfold" = a question >> the reply sent next)
 know | sentence | Does git stash also keep untracked files by default?
 know | key figure | My API answers in 340 ms at p95 this week, against 210 ms last week. How much is that, and which way is it going?
 find | reference table | What are the default ports of Postgres, MySQL, Redis, MongoDB and RabbitMQ?
@@ -36,3 +36,5 @@ understand | worked example | Show me on a real case how a monthly loan payment 
 decide | for and against | I want to rewrite my Python API in Rust to make it faster. What speaks against it?
 locate | progress board by project | Give me the morning report: runwright #254 (retry after timeout) merged, lephare #88 (PDF export) blocked waiting for my opinion on the format, runwright #262 (port already in use) in review, tether #12 in progress, lephare #91 (SSO sign-in) merged, runwright #255 (status lost on restart) failing on the CI.
 understand | map or sentence | Why is capability CAP-7 (payment in instalments) blocked? FEAT-031 (payment schedule) waits for FEAT-029 (customer account), and FEAT-029 waits for ADR-014 (choice of identity provider), still not decided.
+unfold | numbered decisions, then point 3 alone | We are launching a paid newsletter. Give me your recommendation on each point: price (5 or 9 euros a month), free trial or not, annual billing with proration on cancellation or not, archive open or closed. >> 1 yes, 2 no trial, 3 ?, 4 ok
+decide | numbered decisions, no objection lost | Reshape this answer: "The architect approves moving the job queue to Postgres, with three objections. One, the jobs table will bloat without a nightly vacuum. Two, workers that still use the Redis client will no longer be read during the switch. Three, the retry count is lost for jobs in flight. The plan assumes that billing and e-mails are independent and can move in parallel. To decide: accept the gap during the switch (I recommend yes), move billing first (I recommend no, e-mails first), keep Redis for the cache (I recommend yes)."

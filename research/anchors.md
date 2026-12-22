@@ -28,6 +28,8 @@ rules on an AI agent's answers: every rule is a transposition.
 | One form per answer | Our choice, after the first trials |
 | A decision with two cases or more: tree or table; otherwise one action | Decision trees and tables beat prose for conditional logic (Wright & Reid 1973; Kammann 1975, solid); the threshold of two is ours, and so is the single action, after the trials |
 | Status only when it changes what the person does | Our choice, after the 32 trials: it was in nearly every answer. The research supports stating uncertainty, not when to leave it out: watch that a real doubt is never dropped |
+| Several decisions are numbered; a point not understood is unfolded alone | Our choice, after reading 13 real point-by-point replies (2026-12-22): they answer everything in one message, and 6 of the 13 ask about one precise point. A tour in several stops was dropped for that reason |
+| Nothing that weighs on a decision disappears in silence | Our choice, after `/digest` on 5 real answers (2026-12-22): one lost its objections, one lost the assumption the person then contested |
 | No closed frame, 72 columns | Terminal constraint |
 
 ## Emojis: none, except four signs

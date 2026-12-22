@@ -14,6 +14,11 @@ if [ "$1" = --one ]; then            # internal: one question, its answer in $EV
   if [ "$task" = alone ]; then
     id=$(uuidgen | tr 'A-Z' 'a-z')
     ask "$question" --session-id "$id" >"$EVAL_TMP/$n.long" && ask "/digest" --resume "$id" >"$EVAL_TMP/$n"
+  elif [ "$task" = unfold ]; then      # "question >> reply": the reply is sent as a second turn
+    id=$(uuidgen | tr 'A-Z' 'a-z')
+    ask "/digest ${question%% >> *}" --session-id "$id" >"$EVAL_TMP/$n" &&
+      printf '\n[reply: %s]\n\n' "${question##* >> }" >>"$EVAL_TMP/$n" &&
+      ask "${question##* >> }" --resume "$id" >>"$EVAL_TMP/$n"
   else
     ask "/digest $question" >"$EVAL_TMP/$n"
   fi || { echo "FAILED"; cat "$EVAL_TMP/$n.err"; } >>"$EVAL_TMP/$n"
