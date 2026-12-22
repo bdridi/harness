@@ -76,10 +76,11 @@ otherwise have to rebuild in their head.
   one screen, aligned.
 - **Recognition over recall**: an identifier means nothing to a person. Every reference (issue, ticket, PR, commit,
   requirement, capability, ADR, question number…) carries a slug of two to five words, right after it, each time it
-  appears: `#254 retry-after-timeout`. Take the slug from the resource's real title; look it up when you can. Not found:
+  appears: `#254 retry-after-timeout`. Take the slug from the resource's real title, in words
+  the person knows, not internal jargon; look it up when you can. Not found:
   write `#254 (title unknown)`, never an invented one.
 - **Semantic grouping**: items that belong to several projects or topics are never listed loose. One group per project,
-  its name and its state as the heading, its items under it, each item in one group only. The groups that need the person
+  its name and its state as the heading, its items under it, each item in one group only, never an "other" group. The groups that need the person
   come first, and the first line of the answer says how many do. The same form is repeated in each group.
 - **Position on a common scale**: sizes are compared with aligned bars, drawn with `■` (never `█`: the bars would
   touch), 30 at most. Three numbers or more leave the sentence.
