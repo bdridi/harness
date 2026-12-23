@@ -2,12 +2,10 @@
 
 The skill is `.claude/skills/digest/` (`SKILL.md`, `catalogue.md`), in English.
 
-Two sibling skills, run by hand too:
+A sibling skill, run by hand too:
 
-- **`review-walkthrough`**: walks through a diff. The untouched copy of someone else's skill (see its `ORIGIN.md`): never change it.
-- **`design-walkthrough`**: walks through a solution before it is coded. Ours, with its own copy of the board: every change goes
-  here. After a change to `board/`, run `node --test` in it and look at the page in a browser.
-- The source has no licence: ask its author before publishing either of them.
+- **`design-walkthrough`**: walks through a solution before it is coded. Its board started from someone else's skill, see its
+  `ORIGIN.md`. After a change to `board/`, run `node --test` in it and look at the page in a browser.
 
 - **Changing the skill**: read `research/anchors.md` first, then the section of the report it points to. A rule that comes
   from the research carries its anchor term in bold in `SKILL.md` and has its row in `anchors.md`; change both together.

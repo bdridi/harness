@@ -9,7 +9,7 @@ disable-model-invocation: true
 
 Request: $ARGUMENTS
 
-The sibling of `review-walkthrough`: same way of walking, but the code does not exist yet and the person chooses. In the chat,
+The way of walking of a code review, one stop at a time, but the code does not exist yet and the person chooses. In the chat,
 this file is enough. When the person asks for the board, read [board.md](board.md) too: the code of today is drawn on the map with
 the sketches beside it, and the chat keeps the rest.
 

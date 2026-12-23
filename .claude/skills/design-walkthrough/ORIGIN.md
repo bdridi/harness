@@ -1,8 +1,8 @@
 # Origin of the board
 
 `board/` and `scene.md` started from https://github.com/JosianChevalier/claude-home, `skills/review-walkthrough`, commit
-`65544e8775480b988cf9aefe7caf55d9199312e7` (2026-12-19). The source repository had no licence file on 2026-12-22: ask its
-author before publishing this copy.
+`65544e8775480b988cf9aefe7caf55d9199312e7` (2026-12-19). Open source, by a colleague; the repository had
+no licence file on 2026-12-23.
 
 Changes from the source:
 
