@@ -4,7 +4,7 @@
 
 import { boxSize } from "./box-metrics.js";
 import { calleesOf } from "./calls.js";
-import { filed, placeContexts } from "./context-layout.js";
+import { filed, isTooWide, placeContexts } from "./context-layout.js";
 import { pillWidth, relationLabels } from "./contexts.js";
 import { linkMiddle } from "./geometry.js";
 import { ranksIn } from "./ordering.js";
@@ -34,24 +34,25 @@ const LABEL_PADDING = 6;
  * Without bounded contexts, boxes settle freely around their wishes. With them, each box is put
  * away in its layer and the links are routed.
  * @param {Map<string, BoardFile>} files by module name: an open box makes room for its whole-file button
- * @param {{ zones?: string[], architecture?: import("./types.js").Architecture, rings?: string[], cast?: { modules: Map<string, Module>, links: Link[] } }} [picture]
- *   the grammar's zones and architecture, and everything the walk ever shows
+ * @param {{ zones?: string[], architecture?: import("./types.js").Architecture, rings?: string[], cast?: { modules: Map<string, Module>, links: Link[] }, repositories?: Map<string, string>, room?: number }} [picture]
+ *   the grammar's zones and architecture, and everything the walk ever shows, the repository of each context,
+ *   and the width a box and its options may take side by side
  * @returns {import("./walk.js").LayOut}
  */
-export function layoutWith(files, { zones = [], architecture = "hexagon", rings, cast } = {}) {
+export function layoutWith(files, { zones = [], architecture = "hexagon", rings, cast, repositories: repositoryOf = new Map(), room = Infinity } = {}) {
   const all = cast ?? { modules: new Map(), links: [] }, filing = filed(all.modules, all.links, architecture, rings);
   const ranks = ranksIn(all.modules, all.links, filing.zoneOf);
   const inOrder = [...new Set([...zones, ...filing.zones])];
   return (modules, links, wishes, open, relations) => {
     const callees = new Map([...modules.keys()].map(name => [name, calleesOf(name, links, files)]));
     const sizes = new Map([...modules].map(([name, { is }]) => [name, boxSize(name, open.get(name), files.get(name), is, callees.get(name))]));
-    if (![...modules.values()].some(module => module.context)) return freeLayout(modules, sizes, links, wishes, open, relations, callees);
-    const { places, contexts } = placeContexts({ modules, sizes, links, relations, ranks, zones: inOrder, shapes: filing.shapes, zoneOf: filing.zoneOf, rings: filing.rings, gaps: gapsFor(modules, links, relations) });
+    if (![...modules.values()].some(module => module.context)) return freeLayout(modules, sizes, links, wishes, open, relations, callees, room);
+    const { places, contexts, repositories } = placeContexts({ modules, sizes, links, relations, ranks, zones: inOrder, shapes: filing.shapes, zoneOf: filing.zoneOf, rings: filing.rings, gaps: gapsFor(modules, links, relations), repositoryOf, room });
     const boxes = [...modules].map(([name, module]) => {
       const [x, y] = /** @type {Point} */ (places.get(name));
       return placedBox(name, module, { x, y, .../** @type {{ width: number, height: number }} */ (sizes.get(name)) }, open, callees);
     });
-    return { boxes, contexts, links: routedLinks(links, relations, boxes, contexts) };
+    return { boxes, contexts, repositories, links: routedLinks(links, relations, boxes, contexts, repositories) };
   };
 }
 
@@ -79,15 +80,16 @@ function gapsFor(modules, links, relations) {
  * @param {Map<string, string[]>} open
  * @param {import("./types.js").Relation[]} relations
  * @param {Map<string, import("./types.js").Callee[]>} callees
+ * @param {number} room
  */
-function freeLayout(modules, sizes, links, wishes, open, relations, callees) {
+function freeLayout(modules, sizes, links, wishes, open, relations, callees, room) {
   const boxes = [...modules.keys()].map(name =>
     boxBody(name, /** @type {Point} */ (wishes.get(name)), /** @type {{ width: number, height: number }} */ (sizes.get(name))));
-  standBeside(boxes, modules);
+  standBeside(boxes, modules, room);
   // The labels keep the boxes far enough apart for them; the router then finds each its place.
   settle([...boxes, ...labelBodies(links.filter(link => link.label !== undefined), boxes)]);
   const placed = boxes.map(box => placedBox(box.name, /** @type {Module} */ (modules.get(box.name)), box, open, callees));
-  return { boxes: placed, links: routedLinks(links, relations, placed, []), contexts: [] };
+  return { boxes: placed, links: routedLinks(links, relations, placed, []), contexts: [], repositories: [] };
 }
 
 /**
@@ -104,17 +106,20 @@ const placedBox = (name, { zone, context, is, role, symbol }, { x, y, width, hei
 /**
  * A module `beside` another stands just right of it, several of them stacked in the order of the
  * scene: what could be, next to what is. Its wish follows its host as the host settles or opens.
+ * Without the room to be read side by side, they stand under it.
  * @param {BoxBody[]} boxes
  * @param {Map<string, Module>} modules
+ * @param {number} room
  */
-function standBeside(boxes, modules) {
+function standBeside(boxes, modules, room) {
   for (const host of boxes) {
     const stack = boxes.filter(box => box !== host && modules.get(box.name)?.beside === host.name);
     const stackHeight = stack.reduce((sum, box) => sum + box.height + BOX_MARGIN, -BOX_MARGIN);
+    const isStacked = isTooWide(host.width, stack.map(box => box.width), room);
     let above = 0;
     for (const box of stack) {
       const fromStackTop = above + box.height / 2;
-      box.wish = () => [host.x + host.width / 2 + BESIDE_GAP + box.width / 2, host.y - stackHeight / 2 + fromStackTop];
+      box.wish = () => isStacked ? [host.x, host.y + host.height / 2 + BESIDE_GAP + fromStackTop] : [host.x + host.width / 2 + BESIDE_GAP + box.width / 2, host.y - stackHeight / 2 + fromStackTop];
       above += box.height + BOX_MARGIN;
     }
   }

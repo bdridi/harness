@@ -27,7 +27,7 @@ const NOTHING_OPEN = new Map();
 export function walkStates(steps, grammar, layOut) {
   const board = new Board(wishing(grammar, overviewOf(steps)), layOut);
   const states = steps.map(step => board.play(step));
-  const map = { title: MAP_TITLE, layout: board.layout(NOTHING_OPEN), added: new Set(), spot: new Set() };
+  const map = { title: MAP_TITLE, layout: board.layout(NOTHING_OPEN, board.withoutOptions()), added: new Set(), spot: new Set() };
   const contexts = contextsOf(steps);
   return withChips([map, ...states].map(state => ({ ...state, contexts })), chipsByModule(steps));
 }
@@ -78,10 +78,15 @@ class Board {
     };
   }
 
-  /** @param {Map<string, string[]>} open */
-  layout(open) {
+  /** An option still discussed is told at its stop, never on the map; a choice, no longer beside anything, is on it. */
+  withoutOptions() {
+    return new Map([...this.modules].filter(([, { role, beside }]) => role !== "sketch" || !beside));
+  }
+
+  /** @param {Map<string, string[]>} open @param {Map<string, Module>} [modules] */
+  layout(open, modules = this.modules) {
     const relations = [...this.relations.values()];
-    return { ...this.layOut(this.modules, [...this.links.values()].filter(link => this.joinsTwoModules(link)), this.wishes, open, relations), relations };
+    return { ...this.layOut(modules, [...this.links.values()].filter(link => modules.has(link.from) && modules.has(link.to)), this.wishes, open, relations), relations };
   }
 
   /** @param {Statement} statement */
@@ -134,10 +139,6 @@ class Board {
     for (const name of unwished) this.wishes.set(name, this.wishFor(name, this.modules, this.wishes));
   }
 
-  /** @param {Link} link */
-  joinsTwoModules(link) {
-    return this.modules.has(link.from) && this.modules.has(link.to);
-  }
 }
 
 /**

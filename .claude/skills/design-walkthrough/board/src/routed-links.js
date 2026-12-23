@@ -2,7 +2,7 @@
 // The links of the board: routed, their labels set where nothing is, and the
 // pattern of each relation on the very link that crosses the border, where the translation happens.
 
-import { PILL_HEIGHT, pillWidth, relationLabels, titlesOf } from "./contexts.js";
+import { PILL_HEIGHT, pillWidth, relationLabels, repositoryTitleOf, titlesOf } from "./contexts.js";
 import { routesFor } from "./router.js";
 import { textWidth } from "./text-width.js";
 
@@ -27,9 +27,10 @@ const UPRIGHT_COST = 400;
  * @param {Relation[]} relations
  * @param {PlacedBox[]} boxes
  * @param {PlacedContext[]} contexts
+ * @param {import("./types.js").PlacedRepository[]} [repositories]
  * @returns {PlacedLink[]} the links, then one line per relation no link carries
  */
-export function routedLinks(links, relations, boxes, contexts) {
+export function routedLinks(links, relations, boxes, contexts, repositories = []) {
   const box = new Map(boxes.map(each => [each.name, each])), context = new Map(contexts.map(each => [each.name, each]));
   const contextOf = (/** @type {string} */ name) => box.get(name)?.context;
   const joins = (/** @type {Link} */ link, /** @type {Relation} */ { downstream, upstream }) =>
@@ -39,7 +40,7 @@ export function routedLinks(links, relations, boxes, contexts) {
   const others = (/** @type {(string | undefined)[]} */ names) => contexts.filter(each => !names.includes(each.name)).map(each => each.contour);
   const contourOf = (/** @type {string} */ name) => /** @type {PlacedContext} */ (context.get(name)).contour;
 
-  const titles = contexts.flatMap(titlesOf);
+  const titles = [...contexts.flatMap(titlesOf), ...repositories.map(repositoryTitleOf)];
   const shells = contexts.flatMap(each => each.layers).filter(layer => layer.shape !== "band");
   // A link between two boxes outside a hexagon or a ring goes round it: what does not touch the domain does not cross it.
   const strangers = (/** @type {string[]} */ ends) => shells.filter(layer => !ends.some(name => isInside(box.get(name), layer)));

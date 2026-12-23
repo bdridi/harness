@@ -1,9 +1,11 @@
 #!/usr/bin/env node
 // @ts-check
-// The board's server. Run it with the reviewed repository as working directory:
+// The board's server. Run it with the repository as working directory, or name several:
 //
-//   node <skill>/board/serve.mjs [--base <git-ref>] [--walk <dir>] [--port <n>]
+//   node <skill>/board/serve.mjs [--repo <dir>]... [--base <git-ref>] [--walk <dir>] [--port <n>]
 //
+//   --repo  a repository to show, once for each; the working directory when left out. With several,
+//           a path in the scene starts with the repository's folder name
 //   --base  what the working tree is compared to; HEAD when left out
 //   --walk  the walk directory to reuse; a private temporary one when left out
 //   --port  a free one when left out
@@ -16,7 +18,7 @@ import { createServer } from "node:http";
 import { dirname, extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
-import { Repository } from "./server/repository.js";
+import { Repositories } from "./server/repositories.js";
 import { WalkDirectory } from "./server/walk-directory.js";
 
 const LOCALHOST = "127.0.0.1";
@@ -30,14 +32,14 @@ const CONTENT_TYPES = /** @type {Record<string, string>} */ ({
 const TEXT = "text/plain; charset=utf-8";
 const JSON_TYPE = "application/json; charset=utf-8";
 const FILE_REFUSALS = {
-  OUTSIDE_REPOSITORY: { status: 403, reason: "outside the repository" },
+  OUTSIDE_REPOSITORY: { status: 403, reason: "outside the repositories shown" },
   NOT_FOUND: { status: 404, reason: "no such file in the working tree or the base" },
 };
 
 const { values: options } = parseArgs({
-  options: { base: { type: "string", default: "HEAD" }, walk: { type: "string" }, port: { type: "string", default: "0" } },
+  options: { repo: { type: "string", multiple: true }, base: { type: "string", default: "HEAD" }, walk: { type: "string" }, port: { type: "string", default: "0" } },
 });
-const repository = await Repository.around(process.cwd(), options.base);
+const repositories = await Repositories.around(options.repo ?? [process.cwd()], options.base);
 const walk = await WalkDirectory.at(options.walk);
 
 /**
@@ -70,7 +72,7 @@ async function answerTo(url) {
  * @returns {Promise<Answer>}
  */
 async function fileInDiffForm(path) {
-  const outcome = await repository.file(path);
+  const outcome = await repositories.file(path);
   if (outcome.result === "FOUND") return { status: 200, type: JSON_TYPE, body: JSON.stringify(outcome.file) };
   const { status, reason } = FILE_REFUSALS[outcome.result];
   return refusal(status, `${path}: ${reason}`);

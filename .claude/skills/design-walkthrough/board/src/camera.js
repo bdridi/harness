@@ -28,7 +28,7 @@ export function frameOf(state, screen) {
   const all = state.layout.boxes, near = withNeighbours(state.spot, state.layout.links);
   const spotted = all.filter(box => state.spot.has(box.name));
   if (!all.length) return EMPTY_BOARD;
-  if (!spotted.length) return around([...all, ...state.layout.contexts.map(context => context.contour)], WHOLE_BOARD_ROOM);
+  if (!spotted.length) return around([...all, ...[...state.layout.contexts, ...state.layout.repositories].map(context => context.contour)], WHOLE_BOARD_ROOM);
   const withLinked = around(all.filter(box => near.has(box.name)), CLOSE_UP_ROOM);
   if (unitsPerPixel(withLinked, screen) <= EASY_TO_READ) return withLinked;
   const spot = around(spotted, CLOSE_UP_ROOM);
@@ -36,6 +36,9 @@ export function frameOf(state, screen) {
   const subject = /** @type {PlacedBox} */ (spotted.find(box => box.name === [...state.spot][0]) ?? spotted[0]);
   return readablePartOf(spot, around([subject], CLOSE_UP_ROOM), screen);
 }
+
+/** How wide an open box and its options may be, side by side, and still be read together. @param {Screen} screen @returns {number} in board units */
+export const readableWidth = screen => screen.width * STILL_READABLE - 2 * CLOSE_UP_ROOM.sides;
 
 /** @param {ViewBox} frame @param {Screen} screen */
 const unitsPerPixel = (frame, screen) => Math.max(frame.width / screen.width, frame.height / screen.height);

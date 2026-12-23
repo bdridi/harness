@@ -1,7 +1,7 @@
 ---
 name: design-walkthrough
 description: Walks a person through a solution before it is coded, one domain tension per turn, until the design and its plan are decided. Run by hand with /design-walkthrough.
-argument-hint: "[a feature, an issue or a need]"
+argument-hint: "[a feature, an issue or a need | resume <walk's directory>]"
 disable-model-invocation: true
 ---
 
@@ -43,14 +43,22 @@ Look for these, in this order. The project's own DDD rule, glossary and ADRs win
 
 ## Prepare, silently
 
+Asked to resume, in any words, with a walk's directory: read its `walk.md`, check that the code quoted has not changed, show the map
+with what is decided, then the first open stop. Do not prepare again. Without the directory, ask for it.
+
 1. Read the need, its specs, the glossary, the ADRs it touches, then the code of today where the rules live. If the need has no
    acceptance criteria, say so at the opening and use its problem statements instead.
+   A product may span several repositories, and the current one may hold only its specs: find the others in the project's
+   instructions (`AGENTS.md`, `CLAUDE.md`), and follow the need through each one it touches, screen, contract, engine, infra.
 2. Find the **heart** ★: the one domain rule that the product does not have today, in one sentence of the glossary's words.
 3. List the ripples: what the heart forces on other models, contexts, contracts and shipped behaviours.
-4. Turn them into stops, 3 to 6. More: the feature is too big, say where to cut it. The heart first, then a cause before what
-   it forces.
-5. Check that nothing is forgotten: every criterion, or problem statement, is under a stop or under "Follows without a choice".
-6. Write all of it in a walk's file, in a temporary directory: map, stops, options, criteria, decisions. Read it again at each
+4. Turn them into candidate stops. The heart first, then a cause before what it forces.
+5. Test each candidate, and keep it only if it passes. Strike out every option that is the bug itself, that a rule, a criterion or an
+   ADR already settles, or that the code already answers; and those that differ only by the screen while the domain stays the same.
+   Fewer than two left: it is no choice, it goes under "Follows without a choice", with what settles it. One or two stops are a good
+   walk: never fill. None: say so, and give the plan. More than 6: the feature is too big, say where to cut it.
+6. Check that nothing is forgotten: every criterion, or problem statement, is under a stop or under "Follows without a choice".
+7. Write all of it in `walk.md`, in a new temporary directory, the walk's: need, repositories, map, stops, options, criteria, decisions. Read it again at each
    turn and update it at each choice. A map redrawn from memory drifts.
 
 ## Opening turn
@@ -72,6 +80,12 @@ Look for these, in this order. The project's own DDD rule, glossary and ADRs win
        │ REST ─────▶ ProjectWealth ─▶ Wealth ①   FiscalCompute ◀─ ACL│
        └─────────────────────────────────────────────────────────────┘
 
+   A model, a port or a use case is written with its exact name in the code (`Wealth`, never "patrimoine"), as everywhere in the walk.
+   The glossary's words are for the sentences.
+
+   With several repositories, each frame's top border names its own: `┌─ wealth · flownest-api ─┐`. One that the need touches is never
+   left out; one that it does not touch is said in a line.
+
    An onion reads the same way, one column per ring, `infrastructure ┊ application ┊ domain`, the core last.
    Other projects: their own layers in their own words, or plain modules without `┊`. The map shows what is there; it never
    lends a project contexts or layers it does not have.
@@ -81,7 +95,7 @@ Look for these, in this order. The project's own DDD rule, glossary and ADRs win
 2. The heart, in one bold sentence.
 3. The route: one line per stop, as the question it asks. Never the answer.
 4. "Follows without a choice", in one line, and the ⚠ on the whole need.
-5. The controls. Then wait.
+5. The controls, then one line to come back later: `/design-walkthrough resume <the walk's directory>`, its whole path. Then wait.
 
 ## A stop
 
@@ -104,12 +118,27 @@ Look for these, in this order. The project's own DDD rule, glossary and ADRs win
  m, map      the map and the route, up to date
  a question  answered here, on the same concrete case; the options again, then wait
  other words the person's own option: take it, say what it changes, then the next stop
+ other route the stops are not the right ones: another route, see below
 ```
 
+The person always answers in the chat, the board only shows: say it once, when the board opens.
+
 After a choice, one line says what was decided and what it changed in the route. If it contradicts an earlier choice, say so at
-once and name the two. If the person says the domain works otherwise, correct the glossary words and the stops it makes stale.
+once and name the two. If the person says the domain works otherwise, correct the
+glossary words and the stops it makes stale.
+
+**A changed mind.** On a stop already decided, a new choice replaces the old one. Take each later decision again: it holds, or it
+rested on the old choice and is open again. Say it in one line per stop, with the reason (`2 holds · 3 open again: it assumed a`), keep
+the old choice in `walk.md` under "Set aside", then go to the first stop open again.
+
+**Another route.** When the person is not happy with the walk as a whole, ask what is wrong in one question, unless they said it: the
+heart, the questions asked, their order, or the size. Then propose a new map and route, say what differs from the last one, and
+which decisions still hold; none is dropped in silence. Wait for their word before the first stop.
 
 ## The end
+
+If a board was started, stop it once the trace is settled, or as soon as the person stops the walk: only the server this walk started.
+The walk's directory stays.
 
 When no stop is left open, propose the plan, one table: the slices in order, each a behaviour that the user can see, with
 the decision that explains each "blocked by". Two slices are called independent only if no decision links them.

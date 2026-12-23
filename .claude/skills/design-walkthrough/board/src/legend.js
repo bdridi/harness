@@ -2,6 +2,7 @@
 // The legend: what the boxes, colours and letters mean, only for what this walk shows.
 
 import { callsShown } from "./box-metrics.js";
+import { isImplementing } from "./calls.js";
 import { PATTERNS, lettersOf } from "./contexts.js";
 import { KINDS, SYMBOL_SIZE, kindSymbol, readKind } from "./kinds.js";
 import { svg } from "./svg.js";
@@ -37,8 +38,13 @@ export function legendOf(states) {
       { swatch: "new", text: "halo: just arrived at this stop" },
       hasCalls && { swatch: "call", sign: "a.b()", text: "call: where the code calls the box named after →" },
     ]),
+    cluster("what an arrow says", states.some(state => state.layout.links.some(isImplementing)) ? [
+      { swatch: "arrow", sign: "⟶", text: "calls: or uses, the label says what" },
+      { swatch: "implements", text: "implements: the interface it points to" },
+    ] : []),
     cluster("what the component is", Object.entries(KINDS).map(([kind, { meaning }]) => kinds.has(kind) && { swatch: "kind", kind, text: meaning })),
     cluster("where it lives", [
+      states.some(state => state.layout.repositories.length) && { swatch: "repository", text: "grey frame: one git repository" },
       boxes.some(box => box.context) && { swatch: "bounded", text: isDdd ? "bounded context: one model, one language" : "module: what belongs together" },
       isDrawn("hexagon") && { swatch: "hexagon", text: "application: use cases, around the domain" },
       isDrawn("zone") && { swatch: "zone core", text: "domain: the rules, knows nothing outside" },

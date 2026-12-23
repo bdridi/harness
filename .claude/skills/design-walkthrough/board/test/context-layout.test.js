@@ -65,7 +65,7 @@ test("in a hexagon, the domain is inside, the ports astride the border, the adap
     const box = name => boxes.find(each => each.name === name);
 
     assert.ok(holds(application, domain));
-    for (const name of ["wealth", "asset", "option"]) assert.ok(holds(domain, box(name)), name);
+    for (const name of ["wealth", "asset", ...box("option") ? ["option"] : []]) assert.ok(holds(domain, box(name)), name);
     assert.ok(holds(application, box("project")) && !overlap(domain, box("project")));
     assert.ok(edges(box("port")).left < edges(application).right && edges(box("port")).right > edges(application).right);
     assert.ok(!overlap(domain, box("port")));

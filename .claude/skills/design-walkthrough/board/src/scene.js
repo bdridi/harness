@@ -62,6 +62,16 @@ export function ringsOf(text) {
 }
 
 /**
+ * The repository each context lives in: `repo flownest-web : web`, one line per repository.
+ * @param {string} text
+ * @returns {Map<string, string>} context -> repository; empty when the walk shows only one
+ */
+export function repositoriesOf(text) {
+  const lines = [...text.matchAll(/^repo\s+([\w.-]+)\s*:\s*([^#\n]+)/gm)];
+  return new Map(lines.flatMap(([, repository, contexts]) => words(contexts.replaceAll(",", " ")).map(context => /** @type {[string, string]} */ ([context, repository]))));
+}
+
+/**
  * The file each module stands for, over the whole scene.
  * @param {Step[]} steps
  * @returns {Map<string, string>} module name -> path from the repository root
@@ -78,7 +88,7 @@ export function filePaths(steps) {
  * @returns {Statement | null} null when the line reads as nothing
  */
 export function parseStatement(line) {
-  if (/^architecture\s+\w+(\s*:.*)?$/.test(line)) return null;
+  if (/^architecture\s+\w+(\s*:.*)?$/.test(line) || /^repo\s+[\w.-]+\s*:/.test(line)) return null;
   if (line.startsWith("@")) return { kind: "frame", names: words(line.slice(1).replaceAll(",", " ")) };
   if (line.startsWith("-")) return { kind: "remove", name: line.slice(1).trim() };
   const relation = line.match(RELATION);

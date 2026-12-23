@@ -6,7 +6,7 @@ import { frameOf } from "../src/camera.js";
 const box = (name, x, y, width, height) => ({ name, x, y, width, height });
 const CALLER = box("caller", -900, 0, 150, 64), HOST = box("host", 0, 0, 1000, 150), OPTION = box("option", 960, 0, 800, 120);
 const stateOf = (spot, boxes = [CALLER, HOST, OPTION]) =>
-  ({ spot: new Set(spot), layout: { boxes, links: [{ from: "caller", to: "host" }], contexts: [] } });
+  ({ spot: new Set(spot), layout: { boxes, links: [{ from: "caller", to: "host" }], contexts: [], repositories: [] } });
 const codeHeight = (frame, screen) => 15 / Math.max(frame.width / screen.width, frame.height / screen.height);
 const holds = (frame, { x, y, width, height }) =>
   frame.x <= x - width / 2 && frame.x + frame.width >= x + width / 2 && frame.y <= y - height / 2 && frame.y + frame.height >= y + height / 2;

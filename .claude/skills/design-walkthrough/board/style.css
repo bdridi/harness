@@ -63,6 +63,8 @@ body:has(#legend[open]) #board { width: calc(100% - 376px); }
 /* bounded contexts: one colour each, on the contour and in the nav bar */
 .context-0 { --hue: #7c5cbf; } .context-1 { --hue: #c2603f; } .context-2 { --hue: #17858a; } .context-3 { --hue: #b5477e; } .context-4 { --hue: #6b6f2a; }
 .contour .border { fill: var(--hue); fill-opacity: .04; stroke: var(--hue); stroke-width: 2.5; }
+.repository rect { fill: #8a8577; fill-opacity: .06; stroke: #8a8577; stroke-width: 2; stroke-dasharray: 2 7; stroke-linecap: round; }
+.repository text { font: 700 20px var(--font); fill: #6b675c; dominant-baseline: central; }
 .context-title { font: 700 20px var(--font); fill: var(--hue); dominant-baseline: central; }
 .layer { fill: var(--hue); fill-opacity: .05; stroke: var(--hue); stroke-opacity: .5; stroke-width: 1.8; stroke-linejoin: round; }
 .layer.core { fill: #fff; fill-opacity: .75; stroke-opacity: .9; }
@@ -97,6 +99,9 @@ body:has(#legend[open]) #board { width: calc(100% - 376px); }
 .swatch.new { border: 2px dotted var(--amber); background: var(--amber-tint); border-radius: 9px; }
 .swatch.step { width: 20px; margin: 0 7px; border: 0; border-radius: 50%; background: var(--ink); color: #fff; }
 .swatch.bounded { border-color: #7c5cbf; background: rgba(124, 92, 191, .08); border-radius: 7px; }
+.swatch.repository { border: 2px dotted #8a8577; background: rgba(138, 133, 119, .1); }
+.swatch.arrow { border: 0; font-size: 20px; color: #9a958a; }
+.swatch.implements { border: 0; border-top: 2px dashed #9a958a; border-radius: 0; height: 0; }
 .swatch.kind { border: 0; }
 .swatch.letters { border: 0; border-radius: 10px; background: var(--ink); color: #fff; }
 
@@ -121,6 +126,7 @@ body:has(#legend[open]) #board { width: calc(100% - 376px); }
 
 /* links */
 .link { stroke: #9a958a; stroke-width: 1.4; fill: none; stroke-linecap: round; }
+.link.implements { stroke-dasharray: 5 5; }
 .border-link { stroke: var(--ink); stroke-width: 2.4; }
 #arrow path { fill: #9a958a; }
 .link-label { font: 14px system-ui, sans-serif; fill: var(--ink-soft); text-anchor: middle; dominant-baseline: central;
@@ -182,3 +188,4 @@ kbd { font: 12px system-ui, sans-serif; border: 1px solid #cfcabd; border-bottom
 #file-body tr.add td { background: #e6ffec; } #file-body tr.add .num { background: #ccffd8; }
 #file-body tr.del td { background: #ffebe9; } #file-body tr.del .num { background: #ffd7d5; }
 #file-body tr.core td:first-child { box-shadow: inset 4px 0 var(--amber); }
+marker .hollow { fill: #f6f4ef; stroke: #9a958a; stroke-width: 1.4; }

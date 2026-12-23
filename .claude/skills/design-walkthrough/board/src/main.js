@@ -4,17 +4,19 @@
 
 import { grammar } from "../grammar.js";
 import { BoardView } from "./board-view.js";
+import { readableWidth } from "./camera.js";
 import { directedMove, directedStep } from "./direction.js";
 import { FileSheet } from "./file-sheet.js";
 import { readHash } from "./hash.js";
 import { layoutWith } from "./layout.js";
 import { Legend } from "./legend.js";
 import { Navigation } from "./navigation.js";
-import { architectureOf, filePaths, parseScene, ringsOf } from "./scene.js";
+import { architectureOf, filePaths, parseScene, repositoriesOf, ringsOf } from "./scene.js";
 import { readFiles, readScene, readStepFile } from "./server.js";
 import { walkStates, wholeCast } from "./walk.js";
 
 const POLL_MS = 1000;
+const RESIZE_REST_MS = 200;
 
 const sheet = new FileSheet(/** @type {HTMLElement} */ (document.getElementById("file")));
 const legend = new Legend(/** @type {HTMLElement} */ (document.getElementById("legend")));
@@ -46,17 +48,37 @@ async function refresh() {
  */
 async function showScene(scene, move) {
   const isFirstLook = shownScene === null;
-  const steps = parseScene(scene);
-  const files = await readFiles(filePaths(steps));
+  const files = await readFiles(filePaths(parseScene(scene)));
   sheet.files = files;
-  const states = walkStates(steps, grammar, layoutWith(files, {
-    zones: Object.keys(grammar.zones), architecture: architectureOf(scene) ?? grammar.architecture, rings: ringsOf(scene) ?? grammar.rings, cast: wholeCast(steps),
-  }));
+  const states = statesOf(scene, files);
   legend.show(states);
   if (isFirstLook) openWalk(states, files, move);
   else navigation.walk(states, files, { step: move ?? navigation.position, instant: false });
   shownScene = scene;
 }
+
+/** @param {string} scene @param {Map<string, import("./types.js").BoardFile>} files */
+function statesOf(scene, files) {
+  const steps = parseScene(scene);
+  return walkStates(steps, grammar, layoutWith(files, {
+    zones: Object.keys(grammar.zones), architecture: architectureOf(scene) ?? grammar.architecture, rings: ringsOf(scene) ?? grammar.rings, cast: wholeCast(steps), repositories: repositoriesOf(scene),
+    room: readableWidth(board.screen),
+  }));
+}
+
+/** A new width may put the options under their host, or back beside it; when nothing moves, nothing is touched. */
+function layAgain() {
+  if (shownScene === null) return;
+  const states = statesOf(shownScene, navigation.files), boxesOf = (/** @type {import("./types.js").State[]} */ some) => JSON.stringify(some.map(state => state.layout.boxes));
+  if (boxesOf(states) !== boxesOf(navigation.states)) navigation.walk(states, navigation.files, { step: navigation.position, instant: true });
+}
+
+/** @type {ReturnType<typeof setTimeout> | undefined} */
+let resizing;
+addEventListener("resize", () => {
+  clearTimeout(resizing);
+  resizing = setTimeout(layAgain, RESIZE_REST_MS);
+});
 
 /**
  * The agent's directed step wins over the address; the address holds when the agent wrote none.

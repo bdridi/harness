@@ -23,7 +23,7 @@ import { readKind } from "./kinds.js";
 /** @typedef {import("./types.js").Point} Point */
 /** @typedef {Architecture | "plain"} Shape */
 /** @typedef {{ width: number, height: number }} Size */
-/** @typedef {{ name: string, size: Size, options: { name: string, size: Size }[] }} Row a box, with what stands beside it */
+/** @typedef {{ name: string, size: Size, options: { name: string, size: Size }[], isStacked: boolean }} Row a box, with what stands beside it, or under it when stacked */
 /** @typedef {{ zone: string, rows: Row[], hostWidth: number, width: number, height: number }} Column */
 /** @typedef {{ name: string | undefined, left: number, right: number, height: number, places: Map<string, Point>, layers: Layer[] }} Block a context around its own origin */
 
@@ -42,6 +42,7 @@ const RING_ROOM = { sides: 26, ends: 62 };
 const BAND_ROOM = { sides: 30, ends: 58 };
 const CONTOUR_ROOM = { sides: 64, top: 62, bottom: 36 };
 const STACK_GAP = 90;
+const REPOSITORY_ROOM = { sides: 44, ends: 62 };
 
 /**
  * What each context can be drawn as, and the zone of each box in it. Read once on everything the
@@ -137,22 +138,25 @@ export const ringSlant = height => Math.min(height * .2, 90);
  * @param {Map<string | undefined, Shape>} scene.shapes
  * @param {Map<string, string>} scene.zoneOf
  * @param {string[]} scene.rings
+ * @param {Map<string, string>} [scene.repositoryOf] context -> repository, when there are several
+ * @param {number} [scene.room] the width a box and its options may take side by side
  * @param {{ inside: number, between: number }} scene.gaps the room links and their labels need
- * @returns {{ places: Map<string, Point>, contexts: PlacedContext[] }}
+ * @returns {{ places: Map<string, Point>, contexts: PlacedContext[], repositories: import("./types.js").PlacedRepository[] }}
  */
-export function placeContexts({ modules, sizes, links, relations, ranks, zones, shapes, zoneOf, rings, gaps }) {
+export function placeContexts({ modules, sizes, links, relations, ranks, zones, shapes, zoneOf, rings, gaps, repositoryOf = new Map(), room = Infinity }) {
   const names = [...new Set([...modules.values()].map(module => module.context))];
   const blocks = names.map(name => {
     const shape = shapes.get(name), isHexagon = shape === "hexagon";
     if (shape === "onion") {
       const halves = rings.flatMap(ring => SIDES.map(side => `${ring}/${side}`));
-      return onionBlock(name, rings, columnsOf(name, modules, sizes, ranks, halves, zoneOf), gaps.inside);
+      return onionBlock(name, rings, columnsOf(name, modules, sizes, ranks, halves, zoneOf, room), gaps.inside);
     }
-    const columns = columnsOf(name, modules, sizes, ranks, isHexagon ? HEXAGON_ZONES : zones, zoneOf);
+    const columns = columnsOf(name, modules, sizes, ranks, isHexagon ? HEXAGON_ZONES : zones, zoneOf, room);
     return isHexagon ? hexagonBlock(name, columns, gaps.inside) : bandsBlock(name, columns, gaps.inside, shape === "layers");
   });
   const places = new Map(), contexts = [];
-  for (const { block, x, y } of alongDependencies(blocks, modules, links, relations, gaps.between)) {
+  const { placed, repositories } = byRepository(blocks, modules, links, relations, gaps.between, repositoryOf);
+  for (const { block, x, y } of placed) {
     for (const [name, [boxX, boxY]] of block.places) places.set(name, [x + boxX, y + boxY]);
     if (block.name === undefined) continue;
     contexts.push({
@@ -161,7 +165,7 @@ export function placeContexts({ modules, sizes, links, relations, ranks, zones, 
       layers: block.layers.map(layer => ({ ...layer, x: layer.x + x, y: layer.y + y })),
     });
   }
-  return { places, contexts };
+  return { places, contexts, repositories };
 }
 
 /**
@@ -171,9 +175,10 @@ export function placeContexts({ modules, sizes, links, relations, ranks, zones, 
  * @param {Map<string, number>} ranks
  * @param {string[]} zones
  * @param {Map<string, string>} zoneOf
+ * @param {number} room
  * @returns {Column[]} one per zone, then one for the boxes in no known zone; an empty one has no width
  */
-function columnsOf(context, modules, sizes, ranks, zones, zoneOf) {
+function columnsOf(context, modules, sizes, ranks, zones, zoneOf, room) {
   const members = [...modules].filter(([, module]) => module.context === context);
   const hasHost = (/** @type {string | undefined} */ host) => host !== undefined && modules.get(host)?.context === context;
   const sizeOf = (/** @type {string} */ name) => /** @type {Size} */ (sizes.get(name));
@@ -186,15 +191,19 @@ function columnsOf(context, modules, sizes, ranks, zones, zoneOf) {
     const rows = tops.flatMap(name => [name, ...folded(name)]).map(name => ({
       name, size: sizeOf(name),
       options: members.filter(([, module]) => module.beside === name).map(([option]) => ({ name: option, size: sizeOf(option) })),
-    }));
-    const hostWidth = Math.max(0, ...rows.map(row => row.size.width));
-    const optionWidth = Math.max(0, ...rows.flatMap(row => row.options.map(option => option.size.width + OPTION_GAP)));
+    })).map(row => ({ ...row, isStacked: isTooWide(row.size.width, row.options.map(option => option.size.width), room) }));
+    const hostWidth = Math.max(0, ...rows.flatMap(row => [row.size.width, ...row.isStacked ? row.options.map(option => option.size.width) : []]));
+    const optionWidth = Math.max(0, ...rows.filter(row => !row.isStacked).flatMap(row => row.options.map(option => option.size.width + OPTION_GAP)));
     return { zone, rows, hostWidth, width: hostWidth + optionWidth, height: total(rows.map(rowHeight)) };
   });
 }
 
+/** Whether options go under their host: beside it, they would not be read together. @param {number} host @param {number[]} options widths @param {number} room */
+export const isTooWide = (host, options, room) => options.length > 0 && host + OPTION_GAP + Math.max(...options) > room;
+
 const total = (/** @type {number[]} */ heights) => heights.reduce((sum, height) => sum + height, 0) + Math.max(0, heights.length - 1) * ROW_GAP;
-const rowHeight = (/** @type {Row} */ row) => Math.max(row.size.height, total(row.options.map(option => option.size.height)));
+const stackHeight = (/** @type {Row} */ row) => total([row.size, ...row.options.map(option => option.size)].map(size => size.height));
+const rowHeight = (/** @type {Row} */ row) => row.isStacked ? stackHeight(row) : Math.max(row.size.height, total(row.options.map(option => option.size.height)));
 
 /**
  * One hexagon, the application's: the domain is a plain zone in it, the ports stand astride its border.
@@ -313,7 +322,7 @@ const contourHeight = (columns, layersHeight) =>
   Math.max(layersHeight, ...columns.map(column => column.height)) + 2 * Math.max(CONTOUR_ROOM.top, CONTOUR_ROOM.bottom);
 
 /**
- * A column's rows, centred on the middle line; options just right of their host.
+ * A column's rows, centred on the middle line; options just right of their host, or under it.
  * @param {Column} column
  * @param {number} left
  * @param {Map<string, Point>} places
@@ -323,6 +332,15 @@ function stand({ rows, hostWidth, height }, left, places, shiftAt = () => 0) {
   let top = -height / 2;
   for (const row of rows) {
     const middle = top + rowHeight(row) / 2, start = left + shiftAt(middle);
+    if (row.isStacked) {
+      let y = top;
+      for (const { name, size } of [row, ...row.options]) {
+        places.set(name, [start + hostWidth / 2, y + size.height / 2]);
+        y += size.height + ROW_GAP;
+      }
+      top += rowHeight(row) + ROW_GAP;
+      continue;
+    }
     places.set(row.name, [start + hostWidth / 2, middle]);
     let optionTop = middle - total(row.options.map(option => option.size.height)) / 2;
     for (const { name, size } of row.options) {
@@ -334,6 +352,50 @@ function stand({ rows, hostWidth, height }, left, places, shiftAt = () => 0) {
 }
 
 /**
+ * The contexts of a repository stand together in its frame, and the repositories one after the
+ * other the same way. Without a repository, a context stands on its own.
+ * @param {Block[]} blocks
+ * @param {Map<string, Module>} modules
+ * @param {Link[]} links
+ * @param {Relation[]} relations
+ * @param {number} gap
+ * @param {Map<string, string>} repositoryOf
+ * @returns {{ placed: { block: Block, x: number, y: number }[], repositories: import("./types.js").PlacedRepository[] }}
+ */
+function byRepository(blocks, modules, links, relations, gap, repositoryOf) {
+  if (!repositoryOf.size) return { placed: alongDependencies(blocks, modules, links, relations, gap), repositories: [] };
+  // A repository may have the name of a context: the key says which of the two it is.
+  const ownerOf = (/** @type {string | undefined} */ context) => {
+    const repository = repositoryOf.get(context ?? "");
+    return repository ? `repo ${repository}` : context;
+  };
+  const inside = new Map([...new Set(blocks.map(block => ownerOf(block.name)))].map(owner =>
+    [owner, alongDependencies(blocks.filter(block => ownerOf(block.name) === owner), modules, links, relations, gap)]));
+  const frames = [...inside].map(([owner, placed]) => framed(owner, placed, owner?.startsWith("repo ") ?? false));
+  /** @type {{ block: Block, x: number, y: number }[]} */
+  const all = [];
+  const repositories = [];
+  for (const { block: frame, x, y } of alongDependencies(frames, modules, links, relations, gap, ownerOf)) {
+    for (const each of inside.get(frame.name) ?? []) all.push({ block: each.block, x: x + each.x, y: y + each.y });
+    if (frame.name?.startsWith("repo "))
+      repositories.push({ name: frame.name.slice(5), contour: { x: x + (frame.left + frame.right) / 2, y, width: frame.right - frame.left, height: frame.height } });
+  }
+  return { placed: all, repositories };
+}
+
+/** What stands together, as one block. @param {string | undefined} name @param {{ block: Block, x: number, y: number }[]} placed @param {boolean} isRepository @returns {Block} */
+function framed(name, placed, isRepository) {
+  const room = isRepository ? REPOSITORY_ROOM : { sides: 0, ends: 0 };
+  return {
+    name, layers: [],
+    places: new Map(placed.flatMap(({ block, x, y }) => [...block.places].map(([box, [boxX, boxY]]) => /** @type {[string, Point]} */ ([box, [x + boxX, y + boxY]])))),
+    left: Math.min(...placed.map(({ block, x }) => x + block.left)) - room.sides,
+    right: Math.max(...placed.map(({ block, x }) => x + block.right)) + room.sides,
+    height: 2 * Math.max(...placed.map(({ block, y }) => Math.abs(y) + block.height / 2)) + 2 * room.ends,
+  };
+}
+
+/**
  * A context stands right of every context that depends on it; several side by side are stacked,
  * in the order of the boxes that lead to them.
  * @param {Block[]} blocks
@@ -341,16 +403,18 @@ function stand({ rows, hostWidth, height }, left, places, shiftAt = () => 0) {
  * @param {Link[]} links
  * @param {Relation[]} relations
  * @param {number} gap
+ * @param {(context: string | undefined) => string | undefined} [ownerOf] the block a context stands in: itself, or its repository
  * @returns {{ block: Block, x: number, y: number }[]}
  */
-function alongDependencies(blocks, modules, links, relations, gap) {
-  const contextOf = (/** @type {string} */ name) => modules.get(name)?.context;
+function alongDependencies(blocks, modules, links, relations, gap, ownerOf = context => context) {
+  const contextOf = (/** @type {string} */ name) => ownerOf(modules.get(name)?.context);
   const crossing = links.filter(link => contextOf(link.from) !== contextOf(link.to));
+  const directed = relations.map(({ downstream, upstream }) => [ownerOf(downstream), ownerOf(upstream)]);
   const related = (/** @type {string | undefined} */ a, /** @type {string | undefined} */ b) =>
-    relations.some(({ downstream, upstream }) => (downstream === a && upstream === b) || (downstream === b && upstream === a));
+    directed.some(([downstream, upstream]) => (downstream === a && upstream === b) || (downstream === b && upstream === a));
   // A relation tells the direction; without one, who calls does.
   const edges = /** @type {[string | undefined, string | undefined][]} */ ([
-    ...relations.map(({ downstream, upstream }) => [downstream, upstream]),
+    ...directed,
     ...crossing.map(link => [contextOf(link.from), contextOf(link.to)]).filter(([from, to]) => !related(from, to)),
   ]);
   const depth = depthsOf(blocks.map(block => block.name), edges);

@@ -14,13 +14,16 @@ const RECEIVER = String.raw`(?:[A-Za-z_]\w*(?:\(\))?[?!]{0,2}(?:\.|->|::))`;
 const CALLED = String.raw`(?=\s*(?:<[^<>()]*>)?\s*[({])`;
 const CONTROL = /\b(if|for|while|switch|when|else|return|try|catch|do)\b|=/;
 
+/** The one label the board knows: `from` implements the interface `to`, it does not call it. @param {{ label?: string }} link */
+export const isImplementing = link => link.label === "implements";
+
 /**
  * @param {string} module
  * @param {Link[]} links
  * @param {Map<string, import("./types.js").BoardFile>} files
  * @returns {Callee[]} what the module's code calls, by its links
  */
-export const calleesOf = (module, links, files) => links.filter(link => link.from === module).map(({ to, label, symbol }) => ({
+export const calleesOf = (module, links, files) => links.filter(link => link.from === module && !isImplementing(link)).map(({ to, label, symbol }) => ({
   name: to,
   symbol: symbol?.split(".").at(-1),
   label: label?.match(/^([A-Za-z_]\w*)(?:\(\))?$/)?.[1],

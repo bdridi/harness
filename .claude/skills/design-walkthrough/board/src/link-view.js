@@ -1,6 +1,7 @@
 // @ts-check
 // Links as right-angled arrows, their label and the patterns they carry on them.
 
+import { isImplementing } from "./calls.js";
 import { drawPill } from "./contexts.js";
 import { svg } from "./svg.js";
 
@@ -26,7 +27,8 @@ export function drawLinks(layer, links) {
  * @param {PlacedLink & { opacity: number }} link
  */
 function drawRoute(layer, { label, labelAt, route, pills, opacity }) {
-  svg("path", { class: pills.length ? "link border-link" : "link", d: roundedPath(route), opacity, "marker-end": "url(#arrow)" }, layer);
+  const implementing = isImplementing({ label }), look = ["link", pills.length && "border-link", implementing && "implements"].filter(Boolean).join(" ");
+  svg("path", { class: look, d: roundedPath(route), opacity, "marker-end": `url(#${implementing ? "implements" : "arrow"})` }, layer);
   for (const pill of pills) drawPill(layer, pill, opacity);
   if (label !== undefined && labelAt) svg("text", { class: "link-label", x: labelAt[0], y: labelAt[1], opacity }, layer).textContent = label;
 }

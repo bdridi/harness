@@ -8,7 +8,7 @@ import { legendOf } from "../src/legend.js";
 import { parseScene } from "../src/scene.js";
 
 const box = (name, context, role = "context") => ({ name, context, role, x: 0, y: 0, width: 100, height: 60, chips: [] });
-const state = (boxes, spot, relations = []) => ({ title: "", layout: { boxes, links: [], contexts: [], relations }, added: new Set(), spot: new Set(spot), contexts: [] });
+const state = (boxes, spot, relations = []) => ({ title: "", layout: { boxes, links: [], contexts: [], repositories: [], relations }, added: new Set(), spot: new Set(spot), contexts: [] });
 
 /** @param {any[]} states */
 const entriesOf = states => legendOf(states).flatMap(cluster => cluster.entries);

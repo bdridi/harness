@@ -101,6 +101,30 @@ export function drawContexts(layer, moves, contexts, eased) {
   }
 }
 
+/**
+ * One frame per repository, behind its contexts.
+ * @param {Element} layer
+ * @param {State | null} previous
+ * @param {State} next
+ * @param {number} eased
+ */
+export function drawRepositories(layer, previous, next, eased) {
+  layer.replaceChildren();
+  for (const { name, contour } of next.layout.repositories) {
+    const from = previous?.layout.repositories.find(each => each.name === name)?.contour ?? contour;
+    const { x, y, width, height } = between(from, contour, eased), left = x - width / 2, top = y - height / 2;
+    const group = svg("g", { class: "repository" }, layer);
+    svg("rect", { x: left, y: top, width, height, rx: CORNER }, group);
+    svg("text", { x: left + TITLE_INSET[0], y: top + TITLE_INSET[1] }, group).textContent = name;
+  }
+}
+
+/** @param {import("./types.js").PlacedRepository} repository @returns {Rectangle} where its name is written */
+export function repositoryTitleOf({ name, contour }) {
+  const width = TITLE_INSET[0] + textWidth(name, TITLE_FONT) + PILL_PADDING;
+  return { x: contour.x - contour.width / 2 + width / 2, y: contour.y - contour.height / 2 + TITLE_INSET[1], width, height: 24 + PILL_HEIGHT };
+}
+
 /** @param {Element} parent @param {Layer} layer @param {Rectangle} place */
 function drawLayer(parent, { name, shape, isCore }, { x, y, width, height }) {
   const [left, right, top, bottom] = [x - width / 2, x + width / 2, y - height / 2, y + height / 2], slant = slantOf(height);

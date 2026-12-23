@@ -48,7 +48,8 @@
  * @typedef {Link & { route: Point[], labelAt?: Point, pills: Pill[] }} PlacedLink
  * @typedef {{ name: string, shape: "hexagon" | "zone" | "ring" | "band", isCore?: boolean, x: number, y: number, width: number, height: number }} Layer
  * @typedef {{ name: string, contour: import("./geometry.js").Rectangle, layers: Layer[] }} PlacedContext
- * @typedef {{ boxes: PlacedBox[], links: PlacedLink[], relations: Relation[], contexts: PlacedContext[] }} Layout
+ * @typedef {{ name: string, contour: import("./geometry.js").Rectangle }} PlacedRepository a frame round its contexts, when the walk shows several
+ * @typedef {{ boxes: PlacedBox[], links: PlacedLink[], relations: Relation[], contexts: PlacedContext[], repositories: PlacedRepository[] }} Layout
  * @typedef {{ title: string, layout: Layout, added: Set<string>, spot: Set<string>, contexts: string[] }} State contexts: every one of the walk, in order of appearance
  */
 

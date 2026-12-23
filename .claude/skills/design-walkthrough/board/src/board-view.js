@@ -5,7 +5,7 @@
 import { animate } from "./animation.js";
 import { BoxView, GONE_SCALE } from "./box-view.js";
 import { frameOf, travel } from "./camera.js";
-import { contextMoves, crossesContexts, drawContexts } from "./contexts.js";
+import { contextMoves, crossesContexts, drawContexts, drawRepositories } from "./contexts.js";
 import { easeInOutCubic, lerp } from "./geometry.js";
 import { drawLinks } from "./link-view.js";
 import { boxOpacityIn, linkOpacityIn } from "./spotlight.js";
@@ -28,13 +28,14 @@ export class BoardView {
   /** @type {State | null} */ shown = null;
   /** @type {ViewBox | null} */ viewBox = null;
   cancelTransition = () => {};
+  cancelRecentring = () => {};
   /** Whether the reviewer moved the camera by hand since the last step. */
   isHeld = false;
   /** Told each time the reviewer takes the camera or a step takes it back. @type {(isHeld: boolean) => void} */
   onHold = () => {};
 
   /**
-   * @param {Element} root the page's svg, holding the #contexts, #guides, #links and #nodes layers
+   * @param {Element} root the page's svg, holding the #repositories, #contexts, #guides, #links and #nodes layers
    * @param {import("./types.js").Grammar} grammar
    * @param {import("./box-view.js").BoardActions} actions
    */
@@ -42,6 +43,7 @@ export class BoardView {
     this.root = root;
     this.grammar = grammar;
     this.actions = actions;
+    this.repositoryLayer = layerOf(root, "repositories");
     this.contextLayer = layerOf(root, "contexts");
     this.zoneLayer = layerOf(root, "guides");
     this.linkLayer = layerOf(root, "links");
@@ -60,12 +62,16 @@ export class BoardView {
     const boxMoves = [...this.arrivals(state, step, files), ...this.departures(state)];
     const linkMoves = linkMovesBetween(this.shown, state);
     const contexts = contextMoves(this.shown, state), isCrossing = crossesContexts(this.shown, state);
+    const previous = this.shown;
     const frame = frameOf(state, this.screen), cameraAt = travel(this.viewBox ?? frame, frame, isCrossing);
     this.shown = state;
     this.setHeld(false);
     this.cancelTransition();
+    // The frame it was going to is the one of before.
+    this.cancelRecentring();
     this.cancelTransition = animate(instant ? 0 : isCrossing ? CROSSING_MS : TRANSITION_MS, progress => {
       for (const move of boxMoves) move.box.strike(poseBetween(move.from, move.to, progress));
+      drawRepositories(this.repositoryLayer, previous, state, easeInOutCubic(progress));
       drawContexts(this.contextLayer, contexts, state.contexts, easeInOutCubic(progress));
       drawLinks(this.linkLayer, linkMoves.map(linkAt(progress)));
       if (!this.isHeld) this.lookAt(cameraAt(progress));
@@ -146,7 +152,8 @@ export class BoardView {
     if (!this.shown || !this.viewBox) return;
     const cameraAt = travel(this.viewBox, frameOf(this.shown, this.screen), false);
     this.setHeld(false);
-    animate(TRANSITION_MS, progress => { if (!this.isHeld) this.lookAt(cameraAt(progress)); }, () => {});
+    this.cancelRecentring();
+    this.cancelRecentring = animate(TRANSITION_MS, progress => { if (!this.isHeld) this.lookAt(cameraAt(progress)); }, () => {});
   }
 
   /** The board's room changed: the step is framed again, unless the camera is the person's. */

@@ -14,3 +14,5 @@ Changes from the source:
   by hand (`src/pan.js`), an open box closes. With `in C`, boxes are put away by layer (`src/context-layout.js`, `src/ordering.js`).
 - `board/`, for every walk: the legend is sorted by question, and an open box highlights its calls to the other boxes (`src/calls.js`).
 - `board/`, for hexagonal projects: one hexagon, the ports astride its border (`entry-ports`, `ports`), bands when nothing is outside.
+- `board/`, for a product in several repositories: `--repo` (`server/repositories.js`) and one frame per repository.
+- `board/`, for the options: hidden on the map, under their host in a narrow window; `implements` has its own arrow.

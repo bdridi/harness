@@ -15,10 +15,12 @@ Each `--- title` opens a step; the title is the question the stop asks. A step i
                           beside M  an option, just right of the M it would change
                           role      heart, ripple (must follow the heart), sketch (not written yet); none: unchanged
                           ~ symbol  for context, what its "show code" opens on: Order.subtotal
-   name = path            the module's file, from the repository's root; one file per module
+   name = path            the module's file, from the repository's root; several modules
+                          may share one (several repositories: see below)
    from > to [: label] [~ symbol]
                           a link; the label names what of it the change touches:
                           one call site: its name; else a verb of the domain; a plain use: no label;
+                          `implements`, that very word: `from` implements the interface `to`
                           ~ symbol: what the code of `from` calls, when the label does not name it
    A => B : X | Y         context A depends on context B: A is downstream and plays X, B upstream, Y
    name @ x,y             a rough place in board units, overriding the zone
@@ -34,6 +36,13 @@ Each `--- title` opens a step; the title is the question the stop asks. A step i
 
 A whole example is in [board.md](board.md).
 
+### Names
+
+- A box of code that exists has its exact name in the code, `Wealth`, `LifeEventChoices`: the class, or the file when it holds no class
+  of that name. Never translated, shortened or put in another case. Two of the same name: add the context, `Asset-fiscal`.
+- One box per class or interface, even when a file holds several: four ports in one file are four boxes with the same path.
+- Only a sketch has a free name. Words for people go in the step's title and the chat.
+
 ### Layers: draw what the project has
 
 `in C` names whatever the project is cut into: a bounded context, a module, a package. Each one is then drawn as what it has, and
@@ -48,7 +57,8 @@ a tidy context may stand beside a messy one:
 | nothing of the sort | neither | boxes and links |
 
 - `entry-ports` holds the ports the app is called by, on the border's left; `ports` those it calls out by, on its right. A driven
-  adapter in `spi` points to the port it implements.
+  adapter in `spi` points to the port it implements, a use case to the entry port it implements: both links are labelled
+  `implements`, and drawn dashed with a hollow head. Without that label, the arrow reads as a call.
 - With nothing outside nor on the border, the hexagon would say nothing: the context gets bands by itself. Never add an adapter
   only to see the hexagon.
 - `architecture layers` alone on a line keeps bands when the zones happen to have the hexagon's names.
@@ -58,6 +68,21 @@ a tidy context may stand beside a messy one:
 
 The person moves the board by dragging its background (or anywhere with the right button), zooms with a pinch or ctrl + wheel, and
 comes back with `0`. An open box closes with its × or `Esc`, back to where the click came from.
+
+### Several repositories
+
+When the server was started with several `--repo`, before the first step:
+
+```
+repo flownest-web : web
+repo flownest-api : wealth fiscal
+```
+
+- One line per repository, its folder's name, then its contexts: they stand together in a grey frame. A context belongs to one
+  repository only; a front without contexts gets one, `in web`.
+- Every path then starts with that folder's name: `page = flownest-web/src/app/page.tsx`.
+- Draw each repository that the need touches, and the links between them: the screen, the contract it reads, the engine. One whose
+  code is not written yet shows its sketch.
 
 ### Calls
 
