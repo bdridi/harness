@@ -2,7 +2,7 @@
 
 For building and changing the skill only. `/digest` never reads this file. Each bold term in `SKILL.md` has one row here.
 
-"Report" is `Sciences cognitives et réponses visuelles.md`; the reliability is the report's own. No study found tests these
+"Report" is `../research/cognitive-load/README.md`, and `notes/` is its folder of raw notes; the reliability is the report's own. No study found tests these
 rules on an AI agent's answers: every rule is a transposition.
 
 | Anchor in SKILL.md | Finding | Reliability | Source | Report section |

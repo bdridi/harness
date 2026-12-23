@@ -1,0 +1,32 @@
+#!/bin/bash
+# Installs the kit on this machine, for Claude Code. Safe to run again, and to run after moving this folder.
+#   ./install
+# 1. Links every skill of kit/skills into ~/.claude/skills, so a change here is live at once.
+#    An entry that is not a link is never replaced.
+# 2. Makes ~/.claude/CLAUDE.md import kit/meditations.md, so every session reads the meditations.
+#    The rest of that file is left as it is.
+# SKILLS_DIR and CLAUDE_MD name other places (another tool's skills folder, another global file).
+kit=$(cd "$(dirname "$0")/kit" && pwd) || exit 1
+skills=${SKILLS_DIR:-$HOME/.claude/skills}
+memory=${CLAUDE_MD:-$HOME/.claude/CLAUDE.md}
+
+mkdir -p "$skills" || exit 1
+for skill in "$kit"/skills/*/; do
+  name=$(basename "$skill")
+  link="$skills/$name"
+  if [ -e "$link" ] && [ ! -L "$link" ]; then
+    echo "skipped: $link exists and is not a link" >&2
+    continue
+  fi
+  ln -sfn "${skill%/}" "$link" && echo "linked: $link -> ${skill%/}"
+done
+
+import="@$kit/meditations.md"
+mkdir -p "$(dirname "$memory")" && touch "$memory" || exit 1
+if grep -qxF "$import" "$memory"; then
+  echo "already imported: $import in $memory"
+else
+  kept=$(grep -v '^@.*/kit/meditations\.md$' "$memory")   # an import left by this folder's former place
+  { [ -n "$kept" ] && printf '%s\n' "$kept"; printf '%s\n' "$import"; } >"$memory"
+  echo "imported: $import in $memory"
+fi

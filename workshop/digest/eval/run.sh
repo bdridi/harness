@@ -1,11 +1,13 @@
 #!/bin/bash
 # Asks the questions to /digest, in parallel, then prints every answer one after the other.
-#   eval/run.sh en                  every question, in English
-#   eval/run.sh fr                  every question, in French
-#   eval/run.sh fr compare alone    one or more tasks
-#   eval/run.sh en 7 24             one or more questions, by number (same numbers in both languages)
-# Settings: MODEL=opus PARALLEL=8 eval/run.sh en
-cd "$(dirname "$0")/.." || exit 1
+# From the repository's root, with W=workshop/digest/eval:
+#   $W/run.sh en                  every question, in English
+#   $W/run.sh fr                  every question, in French
+#   $W/run.sh fr compare alone    one or more tasks
+#   $W/run.sh en 7 24             one or more questions, by number (same numbers in both languages)
+# Settings: MODEL=opus PARALLEL=8 $W/run.sh en
+here=$(cd "$(dirname "$0")" && pwd)   # the questions and the results stay beside this script
+cd "$here/../../.." || exit 1
 export MODEL=${MODEL:-sonnet}
 
 if [ "$1" = --one ]; then            # internal: one question, its answer in $EVAL_TMP/<number>
@@ -29,21 +31,21 @@ fi
 lang=$1
 case $lang in
   en|fr) shift ;;
-  *) echo "Choose the language of the questions: eval/run.sh en | fr [tasks or numbers]" >&2; exit 1 ;;
+  *) echo "Choose the language of the questions: run.sh en | fr [tasks or numbers]" >&2; exit 1 ;;
 esac
 
 export EVAL_TMP; EVAL_TMP=$(mktemp -d)
 trap 'rm -rf "$EVAL_TMP"' EXIT
-grep -v '^#' "eval/questions.$lang.txt" | grep . | awk '{print NR " | " $0}' |
+grep -v '^#' "$here/questions.$lang.txt" | grep . | awk '{print NR " | " $0}' |
   awk -F' [|] ' -v wanted="$*" 'BEGIN{n=split(wanted,w," ")} {ok=(n==0); for(i in w) if($1==w[i]||$2==w[i]) ok=1; if(ok) print}' \
   >"$EVAL_TMP/list"
 total=$(wc -l <"$EVAL_TMP/list" | tr -d ' ')
 [ "$total" = 0 ] && { echo "No question matches: $*" >&2; exit 1; }
 echo "$total question(s), $lang, model ${MODEL}..." >&2
-seq "$total" | xargs -P "${PARALLEL:-6}" -n 1 "eval/run.sh" --one
+seq "$total" | xargs -P "${PARALLEL:-6}" -n 1 "$here/run.sh" --one
 
-mkdir -p eval/results
-out="eval/results/$(date +%Y-%m-%d_%H%M%S)_$lang.md"
+mkdir -p "$here/results"
+out="$here/results/$(date +%Y-%m-%d_%H%M%S)_$lang.md"
 rule=$(printf '━%.0s' $(seq 72))
 while IFS= read -r line; do
   IFS='|' read -r n task form question < <(echo "$line" | sed 's/ *| */|/g')
