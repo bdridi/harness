@@ -25,6 +25,8 @@ the sketches beside it, and the chat keeps the rest.
   quote keeps its status: what a spec leaves "to decide" is never quoted as decided. Code of tomorrow is under the word
   `sketch`: a signature, a type or a call, 8 lines at most, never a body that looks finished.
 - **Doubt shows, with its reason.** ⚠ marks what you infer, what nobody has decided, what the specs contradict.
+- **One shape at a time.** From the opening to the settled trace, the shape of a turn is the one written here, even when a skill that
+  shapes answers, like digest, was used earlier in the conversation. After that, it may be used again.
 - **Simple is complex enough.** A pattern enters only when the domain asks for it. "Change nothing here" is an option.
 
 ## What makes a tension
@@ -50,6 +52,8 @@ with what is decided, then the first open stop. Do not prepare again. Without th
    acceptance criteria, say so at the opening and use its problem statements instead.
    A product may span several repositories, and the current one may hold only its specs: find the others in the project's
    instructions (`AGENTS.md`, `CLAUDE.md`), and follow the need through each one it touches, screen, contract, engine, infra.
+   When the conversation already holds advice, objections or decisions, start from them: a decision is not asked again, an open
+   objection is a candidate stop, with the name of who raised it.
 2. Find the **heart** ★: the one domain rule that the product does not have today, in one sentence of the glossary's words.
 3. List the ripples: what the heart forces on other models, contexts, contracts and shipped behaviours.
 4. Turn them into candidate stops. The heart first, then a cause before what it forces.
