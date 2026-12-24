@@ -1,5 +1,7 @@
 # Skill templates
 
+Why these shapes: `../research/rules-and-skills/README.md`.
+
 A new skill starts as a copy of one of the two templates, chosen by its kind. A skill keeps only the sections that serve
 it.
 

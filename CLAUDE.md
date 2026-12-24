@@ -10,8 +10,14 @@ nothing of Runwright nor of any other tool that reads it: no role name, no tool-
   `freedom`, `invoked-by`). No agent sees that block: who starts the skill is also said in its `description`, how
   strictly to follow it in its body. The one tool-specific line allowed in `kit/` is `disable-model-invocation: true`
   on a skill a person starts.
-- **A rule** is one checkable practice in one file, plain text with no header; its file name is its id, its folder its
-  cluster. Nothing installs the rules: whoever uses them names the files or the folders a session reads.
+- **A rule** is one sentence in one file, plain text with no header; its file name is its id, its folder its cluster.
+  Nothing installs the rules: whoever uses them names the files or the folders a session reads. Writing one (the
+  measures behind these four are in `workshop/research/rules-and-skills/README.md`):
+  1. The imperative, verb first: "Write the failing test before the code."
+  2. A condition comes after, never an "If" or a "When" at the head: "…, for every behaviour you add."
+  3. One thing only, that a reviewer can see in the finished work. Two things are two rules.
+  4. No reason and no double negation ("Never X without Y"); a single "Do not X" that bounds an action is fine.
+  How to do it well belongs to the cluster's skill, and what a machine can check belongs to a check, not to a rule.
 - **`PHILOSOPHY.md`**: why the kit is what it is, never loaded by an agent. One section per belief, always the four
   lines `Belief`, `Technique`, `Evidence`, `Applied by`. A new skill or cluster adds itself to an `Applied by` line, or
   brings its belief; `Evidence` points to a synthesis of `workshop/research/`, or says `our choice`.
