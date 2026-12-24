@@ -3,6 +3,10 @@ name: design-walkthrough
 description: Walks a person through a solution before it is coded, one domain tension per turn, until the design and its plan are decided. Run by hand with /design-walkthrough.
 argument-hint: "[a feature, an issue or a need | resume <walk's directory>]"
 disable-model-invocation: true
+metadata:
+  kind: procedural
+  freedom: low
+  invoked-by: person
 ---
 
 # design-walkthrough
@@ -13,7 +17,9 @@ The way of walking of a code review, one stop at a time, but the code does not e
 this file is enough. When the person asks for the board, read [board.md](board.md) too: the code of today is drawn on the map with
 the sketches beside it, and the chat keeps the rest.
 
-## Doctrine
+Follow the steps in order. A step is over when its `Done when` is true, not before. Steps 3 and 4 repeat, once per stop.
+
+## Principles
 
 - **The domain is the lens.** The walk starts from what the user of the product lives, in the words of the glossary. A class,
   an endpoint, a table or a screen is a consequence, never a stop.
@@ -29,7 +35,7 @@ the sketches beside it, and the chat keeps the rest.
   shapes answers, like digest, was used earlier in the conversation. After that, it may be used again.
 - **Simple is complex enough.** A pattern enters only when the domain asks for it. "Change nothing here" is an option.
 
-## What makes a tension
+### What makes a tension
 
 Look for these, in this order. The project's own DDD rule, glossary and ADRs win over this list.
 
@@ -43,10 +49,11 @@ Look for these, in this order. The project's own DDD rule, glossary and ADRs win
 | Time and life | When does the fact happen, what does it do to what came before, can it be undone or replayed? |
 | Existing decision | Which ADR, criterion or shipped behaviour does this bend or break? |
 
-## Prepare, silently
+## Steps
 
-Asked to resume, in any words, with a walk's directory: read its `walk.md`, check that the code quoted has not changed, show the map
-with what is decided, then the first open stop. Do not prepare again. Without the directory, ask for it.
+### 1. Prepare, silently
+
+Asked to resume a walk: see Cases, and do not prepare again.
 
 1. Read the need, its specs, the glossary, the ADRs it touches, then the code of today where the rules live. If the need has no
    acceptance criteria, say so at the opening and use its problem statements instead.
@@ -65,7 +72,9 @@ with what is decided, then the first open stop. Do not prepare again. Without th
 7. Write all of it in `walk.md`, in a new temporary directory, the walk's: need, repositories, map, stops, options, criteria, decisions. Read it again at each
    turn and update it at each choice. A map redrawn from memory drifts.
 
-## Opening turn
+Done when: `walk.md` holds the need, the map, the stops and their options.
+
+### 2. Opening turn
 
 1. The map, in a code block of 72 columns at most: the contexts, the models inside them, the stops' numbers on them. Flow left to
    right, detail under what uses it. A model that does not exist yet has `+` before its name. One frame per bounded context,
@@ -101,7 +110,9 @@ with what is decided, then the first open stop. Do not prepare again. Without th
 4. "Follows without a choice", in one line, and the ⚠ on the whole need.
 5. The controls, then one line to come back later: `/design-walkthrough resume <the walk's directory>`, its whole path. Then wait.
 
-## A stop
+Done when: the opening is sent, and you wait for the person.
+
+### 3. A stop
 
 150 words at most outside the code block. In this order:
 
@@ -113,7 +124,9 @@ with what is decided, then the first open stop. Do not prepare again. Without th
 6. What each option does to the next stops: adds one, removes one, changes one.
 7. The progress (`✔ 1  📍 2  ○ 3`) and the controls.
 
-## Moving
+Done when: the stop is sent with its controls, and you wait for the person.
+
+### 4. Moving
 
 ```
  a, b, c     choose this option, then show the next stop
@@ -122,7 +135,7 @@ with what is decided, then the first open stop. Do not prepare again. Without th
  m, map      the map and the route, up to date
  a question  answered here, on the same concrete case; the options again, then wait
  other words the person's own option: take it, say what it changes, then the next stop
- other route the stops are not the right ones: another route, see below
+ other route the stops are not the right ones: another route, see Cases
 ```
 
 The person always answers in the chat, the board only shows: say it once, when the board opens.
@@ -131,15 +144,9 @@ After a choice, one line says what was decided and what it changed in the route.
 once and name the two. If the person says the domain works otherwise, correct the
 glossary words and the stops it makes stale.
 
-**A changed mind.** On a stop already decided, a new choice replaces the old one. Take each later decision again: it holds, or it
-rested on the old choice and is open again. Say it in one line per stop, with the reason (`2 holds · 3 open again: it assumed a`), keep
-the old choice in `walk.md` under "Set aside", then go to the first stop open again.
+Done when: no stop is left open.
 
-**Another route.** When the person is not happy with the walk as a whole, ask what is wrong in one question, unless they said it: the
-heart, the questions asked, their order, or the size. Then propose a new map and route, say what differs from the last one, and
-which decisions still hold; none is dropped in silence. Wait for their word before the first stop.
-
-## The end
+### 5. The end
 
 If a board was started, stop it once the trace is settled, or as soon as the person stops the walk: only the server this walk started.
 The walk's directory stays.
@@ -158,3 +165,24 @@ Rule lives  context, model, method; the invariant, and where it is checked
 
 New or changed glossary words and ADRs to write are listed after it. A review of the future code can read this trace to say why a
 choice was made, and where the code left it.
+
+Done when: the trace is written where the person said, and the board this walk started is stopped.
+
+## Cases
+
+**A walk to resume.** Asked to resume, in any words, with a walk's directory: read its `walk.md`, check that the code quoted has not changed, show the map
+with what is decided, then the first open stop. Do not prepare again. Without the directory, ask for it.
+
+**A changed mind.** On a stop already decided, a new choice replaces the old one. Take each later decision again: it holds, or it
+rested on the old choice and is open again. Say it in one line per stop, with the reason (`2 holds · 3 open again: it assumed a`), keep
+the old choice in `walk.md` under "Set aside", then go to the first stop open again.
+
+**Another route.** When the person is not happy with the walk as a whole, ask what is wrong in one question, unless they said it: the
+heart, the questions asked, their order, or the size. Then propose a new map and route, say what differs from the last one, and
+which decisions still hold; none is dropped in silence. Wait for their word before the first stop.
+
+## Checked by
+
+No rule yet.
+
+Rationale: PHILOSOPHY.md, "The domain is the lens of every design" and "Human attention is the bottleneck".

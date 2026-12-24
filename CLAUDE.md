@@ -5,6 +5,11 @@ nothing of Runwright nor of any other tool that reads it: no role name, no tool-
 
 - **`kit/`**: what ships, and nothing else. `skills/<name>/`, `rules/<cluster>/R-<id>.md` and `meditations.md`. A
   skill or a rule lives here in one copy: it is born in `workshop/` only as a draft, then moves here.
+- **A skill** is declarative (how to do it well) or procedural (what to do, in which order). A new one starts as a
+  copy of its template in `workshop/templates/`, whose `README.md` gives the sections and the `metadata` block (`kind`,
+  `freedom`, `invoked-by`). No agent sees that block: who starts the skill is also said in its `description`, how
+  strictly to follow it in its body. The one tool-specific line allowed in `kit/` is `disable-model-invocation: true`
+  on a skill a person starts.
 - **A rule** is one checkable practice in one file, plain text with no header; its file name is its id, its folder its
   cluster. Nothing installs the rules: whoever uses them names the files or the folders a session reads.
 - **`PHILOSOPHY.md`**: why the kit is what it is, never loaded by an agent. One section per belief, always the four
@@ -12,7 +17,7 @@ nothing of Runwright nor of any other tool that reads it: no role name, no tool-
   brings its belief; `Evidence` points to a synthesis of `workshop/research/`, or says `our choice`.
 - **`workshop/`**: how the kit is made, never shipped and never read to use the kit. `research/<topic>/` is shared by
   every skill (`README.md` is the synthesis, the one to read; `notes/` is the raw material, kept as proof).
-  `<skill>/` holds that skill's `anchors.md` and `eval/`.
+  `<skill>/` holds that skill's `anchors.md` and `eval/`. `templates/` holds the two skill templates.
 - **`kit/meditations.md`** is read by every session of the machine, whatever the project: each one has a name, a `When`
   and a `Do`. Every word of it is paid in every session: before adding one, see which one to remove.
 - **`install`**: links every skill of `kit/skills/` into `~/.claude/skills`, and makes `~/.claude/CLAUDE.md` import

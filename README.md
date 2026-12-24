@@ -30,7 +30,7 @@ rest of that file is not touched.
 - **design-walkthrough** (`/design-walkthrough`): walks a person through a solution before it is coded, one domain
   tension per turn.
 
-Both are run by hand.
+`design-walkthrough` is run by hand; `digest` by the person or by an agent whose instructions ask for it.
 
 ## Rules
 
