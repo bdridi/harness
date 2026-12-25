@@ -24,6 +24,20 @@ Each skill of `kit/skills/` becomes a link in `~/.claude/skills`, so a change he
 folder that is not a link is left alone. `~/.claude/CLAUDE.md` gets one line that imports `kit/meditations.md`; the
 rest of that file is not touched.
 
+### As a plugin
+
+`kit/` is also a Claude Code plugin, and the plugin is named **mainstay**: the stay that holds the mainmast, and what
+one leans on. This repository keeps the name of what it is, a harness; the plugin has a name of its own, because it
+is the prefix of every skill once installed, and `harness` alone would not say whose.
+
+```
+/plugin marketplace add bdridi/agent-plugins
+/plugin install mainstay@bdridi
+```
+
+A skill then carries the plugin's name: `/mainstay:digest`. The plugin ships the skills and the rules; it does not
+import the meditations. Use `./install` or the plugin, not both, or every skill shows twice.
+
 ## Skills
 
 - **digest** (`/digest`): shapes an answer so a person understands it at a glance in the terminal.
