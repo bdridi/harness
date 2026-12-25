@@ -1,5 +1,6 @@
 {
   "name": "mainstay",
   "description": "Bilel Dridi's own harness for coding agents: skills to read an agent's answer at a glance, to walk through a design before it is coded, and to build with clean code, TDD, DDD and UX.",
-  "author": { "name": "Bilel Dridi" }
+  "author": { "name": "Bilel Dridi" },
+  "license": "MIT"
 }

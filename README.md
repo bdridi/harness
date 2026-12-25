@@ -1,6 +1,6 @@
 # Harness
 
-![plugin: mainstay](https://img.shields.io/badge/plugin-mainstay-1f6feb) ![marketplace: bdridi](https://img.shields.io/badge/marketplace-bdridi-8250df) ![format: Agent Skills](https://img.shields.io/badge/format-Agent_Skills-555555) ![installs for Claude Code](https://img.shields.io/badge/installs_for-Claude_Code-d97757) ![status: private, in progress](https://img.shields.io/badge/status-private,_in_progress-9a6700)
+![plugin: mainstay](https://img.shields.io/badge/plugin-mainstay-1f6feb) ![marketplace: bdridi](https://img.shields.io/badge/marketplace-bdridi-8250df) ![format: Agent Skills](https://img.shields.io/badge/format-Agent_Skills-555555) ![installs for Claude Code](https://img.shields.io/badge/installs_for-Claude_Code-d97757) ![status: in progress](https://img.shields.io/badge/status-in_progress-9a6700) ![licence: MIT](https://img.shields.io/badge/licence-MIT-2da44e)
 
 My own harness for coding agents: the skills I use in every project, and how each one was made.
 
@@ -61,3 +61,10 @@ import the meditations. Use `./install` or the plugin, not both, or every skill 
 
 16 rules in five clusters. A rule is one sentence of plain text, with no header: its file name is its id. Nothing installs them: name
 the files or the folders an agent must read, in its instructions or in the tool that launches it.
+
+## Licence
+
+MIT: copy it, change it, use it. See `LICENSE`.
+
+The board of `design-walkthrough` started from Josian Chevalier's `claude-home`; what came from it and what changed
+is in `kit/skills/design-walkthrough/ORIGIN.md`.
