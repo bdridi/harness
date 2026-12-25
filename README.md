@@ -1,5 +1,7 @@
 # Harness
 
+![plugin: mainstay](https://img.shields.io/badge/plugin-mainstay-1f6feb) ![marketplace: bdridi](https://img.shields.io/badge/marketplace-bdridi-8250df) ![format: Agent Skills](https://img.shields.io/badge/format-Agent_Skills-555555) ![installs for Claude Code](https://img.shields.io/badge/installs_for-Claude_Code-d97757) ![status: private, in progress](https://img.shields.io/badge/status-private,_in_progress-9a6700)
+
 My own harness for coding agents: the skills I use in every project, and how each one was made.
 
 ```
@@ -40,19 +42,22 @@ import the meditations. Use `./install` or the plugin, not both, or every skill 
 
 ## Skills
 
-- **digest** (`/digest`): shapes an answer so a person understands it at a glance in the terminal.
-- **design-walkthrough** (`/design-walkthrough`): walks a person through a solution before it is coded, one domain
-  tension per turn.
+| Skill | Kind | Started by | What it does |
+| --- | --- | --- | --- |
+| `digest` | ![declarative](https://img.shields.io/badge/declarative-0969da) | ![agent or person](https://img.shields.io/badge/any-8250df) | Shapes an answer so a person understands it at a glance in the terminal. |
+| `design-walkthrough` | ![procedural](https://img.shields.io/badge/procedural-bc4c00) | ![run by hand](https://img.shields.io/badge/person-1a7f37) | Walks a person through a solution before it is coded, one domain tension per turn. |
+| `clean-code` | ![declarative](https://img.shields.io/badge/declarative-0969da) | ![opened by the agent](https://img.shields.io/badge/agent-6e7781) | How to write code the next person reads without effort. |
+| `tdd` | ![procedural](https://img.shields.io/badge/procedural-bc4c00) | ![opened by the agent](https://img.shields.io/badge/agent-6e7781) | The test-first cycle, one behaviour at a time. |
+| `ddd` | ![declarative](https://img.shields.io/badge/declarative-0969da) | ![opened by the agent](https://img.shields.io/badge/agent-6e7781) | How to design, name and structure a product after its business domain. |
+| `ux` | ![declarative](https://img.shields.io/badge/declarative-0969da) | ![opened by the agent](https://img.shields.io/badge/agent-6e7781) | How to design what a person sees and does, and to agree a screen before it is coded. |
 
-- **clean-code**: how to write code the next person reads without effort.
-- **tdd**: the test-first cycle, one behaviour at a time.
-- **ddd**: how to design, name and structure a product after its business domain.
-- **ux**: how to design what a person sees and does, and to agree a screen before it is coded.
-
-`design-walkthrough` is run by hand; `digest` by the person or by an agent whose instructions ask for it; the four
-others are opened by the agent when the work calls for them.
+![declarative](https://img.shields.io/badge/declarative-0969da) how to do it well; ![procedural](https://img.shields.io/badge/procedural-bc4c00) what to do, in which order.
+![opened by the agent](https://img.shields.io/badge/agent-6e7781) opened by the agent when the work calls for it; ![run by hand](https://img.shields.io/badge/person-1a7f37) run by hand (`/design-walkthrough`); ![agent or person](https://img.shields.io/badge/any-8250df) by the person
+(`/digest`) or by an agent whose instructions ask for it.
 
 ## Rules
+
+![tdd](https://img.shields.io/badge/tdd-2-57606a) ![bdd](https://img.shields.io/badge/bdd-3-57606a) ![ddd](https://img.shields.io/badge/ddd-4-57606a) ![clean-code](https://img.shields.io/badge/clean--code-4-57606a) ![ux](https://img.shields.io/badge/ux-3-57606a)
 
 16 rules in five clusters. A rule is one sentence of plain text, with no header: its file name is its id. Nothing installs them: name
 the files or the folders an agent must read, in its instructions or in the tool that launches it.
