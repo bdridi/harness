@@ -1,1 +1,1 @@
-A criterion is checkable by looking at the product.
+Write each criterion so that looking at the product is enough to check it.

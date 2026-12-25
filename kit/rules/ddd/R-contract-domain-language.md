@@ -1,1 +1,1 @@
-The contract speaks the domain's language: no technical field added for the convenience of a screen.
+Do not add a technical field to the contract for the convenience of a screen.

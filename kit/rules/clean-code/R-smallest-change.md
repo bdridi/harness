@@ -1,1 +1,1 @@
-The smallest change that answers the request.
+Do not change code outside what the request needs.

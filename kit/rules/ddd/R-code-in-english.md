@@ -1,1 +1,1 @@
-**Code is in English.** Always.
+Write the code in English.

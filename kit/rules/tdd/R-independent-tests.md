@@ -1,1 +1,1 @@
-A test depends neither on execution order nor on another test.
+Make each test pass alone and in any order.

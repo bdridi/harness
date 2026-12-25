@@ -5,7 +5,7 @@ My own harness for coding agents: the skills I use in every project, and how eac
 ```
 PHILOSOPHY.md what I believe, and what in the kit applies it; no agent loads it
 kit/          what ships
-  skills/     digest, design-walkthrough
+  skills/     digest, design-walkthrough, clean-code, tdd, ddd, ux
   rules/      one checkable practice per file, in clusters: tdd, bdd, ddd, clean-code, ux
   meditations.md  reflexes for moments that come back in any work; read by every session
 workshop/     how the kit is made; never shipped
@@ -30,9 +30,15 @@ rest of that file is not touched.
 - **design-walkthrough** (`/design-walkthrough`): walks a person through a solution before it is coded, one domain
   tension per turn.
 
-`design-walkthrough` is run by hand; `digest` by the person or by an agent whose instructions ask for it.
+- **clean-code**: how to write code the next person reads without effort.
+- **tdd**: the test-first cycle, one behaviour at a time.
+- **ddd**: how to design, name and structure a product after its business domain.
+- **ux**: how to design what a person sees and does, and to agree a screen before it is coded.
+
+`design-walkthrough` is run by hand; `digest` by the person or by an agent whose instructions ask for it; the four
+others are opened by the agent when the work calls for them.
 
 ## Rules
 
-21 rules in five clusters. A rule is plain text, with no header: its file name is its id. Nothing installs them: name
+16 rules in five clusters. A rule is one sentence of plain text, with no header: its file name is its id. Nothing installs them: name
 the files or the folders an agent must read, in its instructions or in the tool that launches it.

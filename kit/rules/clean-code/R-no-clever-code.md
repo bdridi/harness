@@ -1,1 +1,1 @@
-No duplication, no dead code, no clever code: readability comes first.
+Write the plain version of a line when the clever one needs a comment to be understood.

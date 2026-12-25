@@ -1,5 +1,5 @@
 {
   "name": "harness",
-  "description": "Bilel Dridi's own harness for coding agents: skills to read an agent's answer at a glance and to walk through a design before it is coded.",
+  "description": "Bilel Dridi's own harness for coding agents: skills to read an agent's answer at a glance, to walk through a design before it is coded, and to build with clean code, TDD, DDD and UX.",
   "author": { "name": "Bilel Dridi" }
 }

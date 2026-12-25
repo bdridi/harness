@@ -21,7 +21,7 @@ for a person who discovers the harness, and for whoever changes it.
 - **Technique**: One glossary whose words the specs, the contract, the code and the tests all speak; every business
   rule in the model that holds the data.
 - **Evidence**: our choice.
-- **Applied by**: `rules/ddd`, `skills/design-walkthrough`.
+- **Applied by**: `skills/ddd`, `rules/ddd`, `skills/design-walkthrough`.
 
 ## A behaviour is agreed as examples before it is built
 
@@ -36,7 +36,7 @@ for a person who discovers the harness, and for whoever changes it.
 - **Technique**: A failing test for one behaviour, the minimal code that makes it pass, then refactoring with the tests
   green.
 - **Evidence**: our choice.
-- **Applied by**: `rules/tdd`.
+- **Applied by**: `skills/tdd`, `rules/tdd`.
 
 ## Readability comes first
 
@@ -44,14 +44,14 @@ for a person who discovers the harness, and for whoever changes it.
 - **Technique**: Names that state the intent, functions that read as a story of named steps, the smallest change that
   answers the request, nothing clever.
 - **Evidence**: our choice.
-- **Applied by**: `rules/clean-code`.
+- **Applied by**: `skills/clean-code`, `rules/clean-code`.
 
 ## A screen is judged on the real thing, by the person who decides
 
 - **Belief**: Nobody can agree to a screen they have not seen, with its real content, on the device it is used on.
 - **Technique**: Real content, never lorem ipsum; the phone checked, never the desktop alone; done means seen.
 - **Evidence**: our choice.
-- **Applied by**: `rules/ux`.
+- **Applied by**: `skills/ux`, `rules/ux`.
 
 ## A reflex belongs to a moment
 
